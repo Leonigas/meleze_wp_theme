@@ -7,6 +7,7 @@ defined( 'ABSPATH' ) || exit;
 function copro_creer_roles() {
 	add_role( 'copro_attente', 'En attente de validation', array() );
 	add_role( 'copro_membre', 'Copropriétaire', array( 'read' => true ) );
+	add_role( 'copro_conseil', 'Membre du conseil ou du bureau', array( 'read' => true, 'read_private_posts' => true, 'read_private_pages' => true ) );
 	$editeur = get_role( 'editor' );
 	$droits  = $editeur ? $editeur->capabilities : array( 'read' => true );
 	unset( $droits['unfiltered_html'] );

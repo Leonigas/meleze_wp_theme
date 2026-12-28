@@ -31,10 +31,16 @@ add_filter( 'wp_privacy_personal_data_exporters', function ( $l ) {
 					'data'        => array(
 						array( 'name' => 'Lot', 'value' => (string) get_user_meta( $u->ID, 'copro_lot', true ) ),
 						array( 'name' => 'Message de la demande', 'value' => (string) get_user_meta( $u->ID, 'copro_message', true ) ),
-						array( 'name' => 'E-mail à chaque nouvel article', 'value' => copro_avis_refuse( $u->ID ) ? 'Non' : 'Oui' ),
+						array( 'name' => 'E-mail à chaque nouvel article ou sondage', 'value' => copro_avis_refuse( $u->ID ) ? 'Non' : 'Oui' ),
 						array( 'name' => 'Dernière connexion', 'value' => $c ? wp_date( 'j F Y', $c ) : '' ),
 					),
 				);
+				foreach ( copro_signalements_de( $u->ID ) as $p ) {
+					$d[] = array( 'group_id' => 'copro_signalements', 'group_label' => 'Signalements', 'item_id' => 'signalement-' . $p->ID, 'data' => array( array( 'name' => 'Problème', 'value' => $p->post_title ), array( 'name' => 'Description', 'value' => $p->post_content ), array( 'name' => 'Date', 'value' => get_the_date( 'j F Y', $p ) ) ) );
+				}
+				foreach ( get_posts( array( 'post_type' => 'copro_sondage', 'post_status' => 'any', 'numberposts' => -1, 'meta_key' => '_copro_vote_' . $u->ID ) ) as $p ) {
+					$d[] = array( 'group_id' => 'copro_sondages', 'group_label' => 'Réponses aux sondages', 'item_id' => 'sondage-' . $p->ID, 'data' => array( array( 'name' => $p->post_title, 'value' => copro_sondage_reponses( $p->ID )[ copro_vote( $p->ID, $u->ID ) ] ?? '' ) ) );
+				}
 			}
 			return array( 'data' => $d, 'done' => true );
 		},
@@ -51,8 +57,12 @@ add_filter( 'wp_privacy_personal_data_erasers', function ( $l ) {
 				foreach ( array( 'copro_lot', 'copro_message', 'copro_derniere_connexion' ) as $k ) {
 					delete_user_meta( $u->ID, $k );
 				}
+				foreach ( copro_signalements_de( $u->ID ) as $p ) {
+					delete_post_meta( $p->ID, '_copro_auteur' );
+				}
+				copro_votes_anonymes( $u->ID );
 			}
-			return array( 'items_removed' => (bool) $u, 'items_retained' => (bool) $u, 'messages' => $u ? array( 'Le compte reste ouvert : retirez-le dans la page Copropriétaires.' ) : array(), 'done' => true );
+			return array( 'items_removed' => (bool) $u, 'items_retained' => (bool) $u, 'messages' => $u ? array( 'Le compte reste ouvert : retirez-le dans la page Copropriétaires. Ses signalements et ses réponses aux sondages restent, sans son nom.' ) : array(), 'done' => true );
 		},
 	);
 	return $l;

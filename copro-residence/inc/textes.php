@@ -31,9 +31,24 @@ function copro_valeur( $cle, $quoi ) {
 	return '' !== $v ? esc_html( $v ) : '[à compléter : ' . $quoi . ']';
 }
 
+/** Services au choix : titre de la page, phrase de l'accueil, mot du lien, intitulé dans l'assistant. */
+function copro_services() {
+	return array(
+		'calendrier'   => array( 'Calendrier', 'Assemblées, travaux et dates utiles', 'Voir', 'Calendrier : les prochaines dates, aussi sur l\'accueil' ),
+		'signalements' => array( 'Signalements', 'Signaler un problème et suivre sa réparation', 'Voir', 'Signalements : les copropriétaires signalent un problème, le conseil indique où il en est' ),
+		'sondages'     => array( 'Sondages', 'Donner votre avis', 'Voir', 'Sondages : recueillir l\'avis des copropriétaires' ),
+	);
+}
+
 /** Pages du site : titre, contenu, visible sans connexion. */
 function copro_pages() {
-	return array(
+	$services = array();
+	foreach ( copro_services() as $s => $c ) {
+		if ( copro_reglage( $s ) ) {
+			$services[ $s ] = array( $c[0], copro_code( 'copro_' . $s ), false );
+		}
+	}
+	return $services + array(
 		'connexion'                    => array( 'Se connecter', copro_code( 'copro_connexion' ), true ),
 		'inscription'                  => array( 'Demander un accès', copro_code( 'copro_demande' ), true ),
 		'mon-compte'                   => array( 'Mon compte', copro_code( 'copro_compte' ), false ),
@@ -62,7 +77,9 @@ function copro_texte_confidentialite() {
 		. copro_bloc( 'Quelles données, et pourquoi ?', true )
 		. copro_bloc( '<strong>Votre compte :</strong> nom, adresse e-mail, numéro de lot et date de dernière connexion. Ils servent à vérifier que vous êtes copropriétaire et à vous ouvrir l\'accès. Base légale : l\'intérêt légitime de l\'éditeur à réserver le site aux copropriétaires.' )
 		. copro_bloc( '<strong>Vos messages :</strong> le formulaire de contact nous envoie un e-mail. Il sert à vous répondre et n\'est pas enregistré sur le site. Base légale : l\'intérêt légitime de l\'éditeur à répondre aux demandes.' )
-		. ( copro_reglage( 'avis' ) ? copro_bloc( '<strong>Les nouvelles du site :</strong> vous recevez un e-mail à chaque nouvel article. Vous pouvez l\'arrêter à tout moment, par le lien en bas de l\'e-mail ou depuis « Mon compte ». Base légale : l\'intérêt légitime de l\'éditeur à informer les copropriétaires.' ) : '' )
+		. ( copro_reglage( 'avis' ) ? copro_bloc( '<strong>Les nouvelles du site :</strong> vous recevez un e-mail à chaque nouvel article ou sondage. Vous pouvez l\'arrêter à tout moment, par le lien en bas de l\'e-mail ou depuis « Mon compte ». Base légale : l\'intérêt légitime de l\'éditeur à informer les copropriétaires.' ) : '' )
+		. ( copro_reglage( 'signalements' ) ? copro_bloc( '<strong>Vos signalements :</strong> le texte et la photo sont visibles par les membres connectés. Votre nom n\'est visible que par le conseil et les personnes qui gèrent le site. Il est retiré ' . COPRO_SIGNALEMENT_MOIS . ' mois après la résolution. Base légale : l\'intérêt légitime de l\'éditeur à suivre l\'entretien de la résidence.' ) : '' )
+		. ( copro_reglage( 'sondages' ) ? copro_bloc( '<strong>Vos réponses aux sondages :</strong> le site affiche seulement les totaux. Il garde le lien entre votre compte et votre réponse pour éviter les doubles votes et vous permettre de la changer. Ce lien est supprimé avec votre compte. Base légale : l\'intérêt légitime de l\'éditeur à recueillir l\'avis des copropriétaires.' ) : '' )
 		. copro_bloc( '<strong>Vos commentaires,</strong> si vous en publiez : ils sont ' . ( $prive ? 'visibles par les membres connectés' : 'visibles sur le site' ) . ', avec votre nom.' )
 		. copro_bloc( 'Qui y a accès ?', true )
 		. copro_bloc( 'Les personnes qui gèrent le site et l\'hébergeur, ainsi que le prestataire chargé de la maintenance pour les besoins techniques. Vos données ne sont ni vendues ni utilisées pour de la publicité.' )

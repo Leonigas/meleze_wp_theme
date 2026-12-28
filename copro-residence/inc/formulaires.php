@@ -48,8 +48,8 @@ function copro_message( $texte = null, $ok = false ) {
 	return $m;
 }
 
-function copro_fini( $quoi ) {
-	wp_safe_redirect( add_query_arg( 'envoi', $quoi, remove_query_arg( array( 'envoi', 'erreur' ), get_permalink( get_queried_object_id() ) ) ) );
+function copro_fini( $quoi, $args = array() ) {
+	wp_safe_redirect( add_query_arg( array( 'envoi' => $quoi ) + $args, get_permalink( get_queried_object_id() ) ) );
 	exit;
 }
 
@@ -68,6 +68,12 @@ add_action( 'template_redirect', function () {
 		copro_traiter_contact();
 	} elseif ( 'compte' === $form && copro_est_membre() ) {
 		copro_traiter_compte();
+	} elseif ( 'signalement' === $form && copro_est_membre() ) {
+		copro_traiter_signalement();
+	} elseif ( 'suivi' === $form && copro_est_conseil() ) {
+		copro_traiter_suivi();
+	} elseif ( 'vote' === $form && copro_est_membre() ) {
+		copro_traiter_vote();
 	}
 }, 1 );
 
@@ -186,7 +192,7 @@ add_shortcode( 'copro_compte', function () {
 		. '<div class="carte"><h2>Mes informations</h2>' . $debut . '<input type="hidden" name="quoi" value="infos"><div class="duo">'
 		. copro_champ( 'prenom', 'Prénom', array( 'valeur' => $u->first_name, 'max' => 50 ) ) . copro_champ( 'nom', 'Nom', array( 'valeur' => $u->last_name, 'max' => 50 ) ) . '</div>'
 		. copro_champ( 'lot', 'Numéro de lot ou d\'appartement', array( 'valeur' => (string) get_user_meta( $u->ID, 'copro_lot', true ), 'requis' => false, 'max' => 40 ) )
-		. ( copro_reglage( 'avis' ) ? '<label class="case"><input type="checkbox" name="avis" value="1" ' . checked( ! copro_avis_refuse( $u->ID ), true, false ) . '>Recevoir un e-mail à chaque nouvel article</label>' : '' )
+		. ( copro_reglage( 'avis' ) ? '<label class="case"><input type="checkbox" name="avis" value="1" ' . checked( ! copro_avis_refuse( $u->ID ), true, false ) . '>Recevoir un e-mail à chaque nouvel article ou sondage</label>' : '' )
 		. '<p class="aide">Pour changer d\'adresse e-mail, écrivez-nous depuis la page Contact.</p><button class="btn" type="submit">Enregistrer</button></form></div>'
 		. '<div class="carte"><h2>Mot de passe</h2>' . $debut . '<input type="hidden" name="quoi" value="passe">'
 		. copro_champ( 'actuel', 'Mot de passe actuel', array( 'type' => 'password', 'auto' => 'current-password', 'max' => 4096 ) )

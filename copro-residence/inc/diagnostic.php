@@ -62,6 +62,15 @@ function copro_controles() {
 	$l[]  = $mail ? array( 'ok', 'E-mail d\'essai reçu', 'Confirmé le ' . esc_html( wp_date( 'j F Y', (int) $mail ) ) . '.' ) : array( 'faire', 'Envoi des e-mails à essayer', 'Sans e-mail, personne ne peut choisir son mot de passe. Envoyez un essai avec le bouton plus bas.' );
 	$ext  = copro_extensions();
 	$l[]  = is_plugin_active( $ext['updraftplus'][2] ) ? array( 'ok', 'Extension de sauvegarde active', 'Vérifiez qu\'une copie part hors de l\'hébergement.' ) : array( 'faire', 'Pas de sauvegarde repérée', 'Installez UpdraftPlus, ou vérifiez celle de l\'hébergeur.' . $lien( 'admin.php?page=copro-assistant', 'Installer' ) );
+	$manque = array();
+	foreach ( copro_services() as $s => $c ) {
+		if ( copro_reglage( $s ) && ! copro_page( $s ) ) {
+			$manque[] = $c[0];
+		}
+	}
+	if ( $manque ) {
+		$l[] = array( 'faire', 'Pages à créer', implode( ', ', $manque ) . '. Relancez l\'assistant : il crée ces pages et les ajoute au menu, ou décochez ces services.' . $lien( 'admin.php?page=copro-assistant', 'Ouvrir l\'assistant' ) );
+	}
 	if ( copro_reglage( 'avis' ) ) {
 		$retard = array_filter( array_keys( (array) _get_cron_array() ), function ( $t ) {
 			return is_int( $t ) && $t < time() - HOUR_IN_SECONDS;
@@ -83,7 +92,7 @@ function copro_controles() {
 	if ( username_exists( 'admin' ) ) {
 		$l[] = array( 'faire', 'Un compte s\'appelle « admin »', 'C\'est le premier nom essayé par les robots. Créez un autre administrateur, puis supprimez celui-ci.' . $lien( 'users.php', 'Comptes' ) );
 	}
-	if ( get_posts( array( 'post_type' => 'post', 'post_status' => 'any', 'meta_key' => '_copro_exemple', 'numberposts' => 1 ) ) ) {
+	if ( get_posts( array( 'post_type' => copro_types_exemples(), 'post_status' => 'any', 'meta_key' => '_copro_exemple', 'numberposts' => 1 ) ) ) {
 		$l[] = array( 'faire', 'Contenu d\'exemple présent', 'Retirez-le avant de livrer le site, avec le bouton plus bas.' );
 	}
 	if ( function_exists( 'calme' ) && ! get_theme_mod( 'photo' ) ) {

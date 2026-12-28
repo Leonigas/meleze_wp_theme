@@ -1,9 +1,9 @@
 <?php
 /**
  * Plugin Name: Mélèze
- * Description: Le site clés en main d'une résidence : accès réservé aux copropriétaires, documents protégés, demandes d'accès, e-mail à chaque nouvel article, contact et assistant d'installation.
+ * Description: Le site clés en main d'une résidence : accès réservé aux copropriétaires, documents protégés, demandes d'accès, e-mail à chaque nouvel article, calendrier, signalements, sondages, contact et assistant d'installation.
  * Author: Léopold Guérin
- * Version: 1.5.0
+ * Version: 1.6.0
  * Update URI: https://copro-residence.invalid/
  * Requires at least: 6.6
  * Requires PHP: 8.0
@@ -14,7 +14,7 @@ defined( 'ABSPATH' ) || exit;
 
 // Le nom commercial n'apparaît qu'ici et dans l'en-tête ci-dessus. Le code garde le préfixe neutre « copro ».
 define( 'COPRO_PRODUIT', 'Mélèze' );
-define( 'COPRO_VERSION', '1.5.0' );
+define( 'COPRO_VERSION', '1.6.0' );
 define( 'COPRO_DIR', plugin_dir_path( __FILE__ ) );
 define( 'COPRO_URL', plugin_dir_url( __FILE__ ) );
 define( 'COPRO_THEME', 'calme-copropriete' );
@@ -37,6 +37,9 @@ function copro_reglages_defaut() {
 		'hebergeur'   => '',
 		'prive'       => 1,
 		'avis'        => 1,
+		'calendrier'   => 1,
+		'signalements' => 1,
+		'sondages'     => 1,
 	);
 }
 
@@ -47,10 +50,14 @@ function copro_page( $slug, $secours = '' ) {
 }
 
 require COPRO_DIR . 'inc/acces.php';
+require COPRO_DIR . 'inc/lecteurs.php';
 require COPRO_DIR . 'inc/documents.php';
 require COPRO_DIR . 'inc/membres.php';
 require COPRO_DIR . 'inc/formulaires.php';
 require COPRO_DIR . 'inc/avis.php';
+require COPRO_DIR . 'inc/calendrier.php';
+require COPRO_DIR . 'inc/signalements.php';
+require COPRO_DIR . 'inc/sondages.php';
 require COPRO_DIR . 'inc/rgpd.php';
 require COPRO_DIR . 'inc/mises-a-jour.php';
 if ( is_admin() ) {

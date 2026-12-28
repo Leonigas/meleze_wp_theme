@@ -7,7 +7,7 @@ if ( 'page' === get_option( 'show_on_front' ) && ! is_page() ) {
 get_header();
 $ag = calme( 'ag_date' ) && ( ! calme( 'ag_fin' ) || wp_date( 'Y-m-d' ) <= calme( 'ag_fin' ) );
 $n  = (int) calme( 'dernieres' );
-$dernieres = $n ? get_posts( array( 'numberposts' => $n, 'suppress_filters' => false ) ) : array();
+$dernieres = $n ? get_posts( array( 'numberposts' => $n, 'post_status' => apply_filters( 'calme_statuts', 'publish' ), 'suppress_filters' => false ) ) : array();
 ?>
 <main id="contenu" class="accueil">
 <div class="cadre"><img class="photo" src="<?php echo esc_url( calme( 'photo' ) ); ?>" alt="<?php echo esc_attr( calme( 'photo_alt' ) ); ?>" fetchpriority="high"></div>
@@ -19,6 +19,7 @@ $dernieres = $n ? get_posts( array( 'numberposts' => $n, 'suppress_filters' => f
 <?php endif; ?>
 </div>
 <section class="bloc"><h2>Que voulez-vous consulter ?</h2><?php echo calme_rubriques(); ?></section>
+<?php do_action( 'calme_accueil' ); // Encarts ajoutés par une extension : prochaines dates, sondages. ?>
 <?php if ( $dernieres ) : ?>
 <section class="bloc"><h2>Dernières publications</h2><ul class="lignes pub"><?php foreach ( $dernieres as $p ) { echo calme_ligne( $p, array( 'rubrique' => true ) ); } ?></ul></section>
 <?php endif; ?>

@@ -11,6 +11,16 @@ add_action( 'admin_menu', function () {
 	add_submenu_page( 'copro-membres', 'État du site', 'État du site', 'manage_options', 'copro-etat', 'copro_ecran_etat' );
 } );
 
+// WordPress place les dates et les sondages avant : Copropriétaires reste la première page du menu.
+add_action( 'admin_menu', function () {
+	global $submenu;
+	if ( isset( $submenu['copro-membres'] ) ) {
+		usort( $submenu['copro-membres'], function ( $a, $b ) {
+			return ( 'copro-membres' === $b[2] ) <=> ( 'copro-membres' === $a[2] );
+		} );
+	}
+}, 99 );
+
 /** Après une action : retour à l'écran avec un message. */
 function copro_retour( $ecran, $message, $erreur = false ) {
 	set_transient( 'copro_note_' . get_current_user_id(), array( $message, $erreur ), 60 );
@@ -93,7 +103,10 @@ function copro_ecran_assistant() {
 	foreach ( array(
 		array( 'prive', 'Réserver le site et ses documents aux copropriétaires', $r['prive'] ),
 		array( 'cache_moteurs', 'Demander aux moteurs de recherche de ne pas afficher le site', $fait ? ! get_option( 'blog_public' ) : true ),
-		array( 'avis', 'Prévenir les copropriétaires par e-mail à chaque nouvel article', $r['avis'] ),
+		array( 'avis', 'Prévenir les copropriétaires par e-mail à chaque nouvel article ou sondage', $r['avis'] ),
+		...array_map( function ( $s, $c ) use ( $r ) {
+			return array( $s, $c[3], $r[ $s ] );
+		}, array_keys( copro_services() ), copro_services() ),
 		array( 'extensions', 'Installer les extensions conseillées (sauvegardes, envoi des e-mails, double authentification)', ! $fait ),
 		array( 'exemples', 'Ajouter un contenu d\'exemple (à retirer ensuite en un clic)', ! $fait ),
 	) as $c ) {
@@ -141,7 +154,9 @@ add_action( 'admin_post_copro_installer', function () {
 			'hebergeur'   => $t( 'hebergeur' ),
 			'prive'       => empty( $p['prive'] ) ? 0 : 1,
 			'avis'        => empty( $p['avis'] ) ? 0 : 1,
-		),
+		) + array_map( function ( $s ) use ( $p ) {
+			return empty( $p[ $s ] ) ? 0 : 1;
+		}, array_combine( array_keys( copro_services() ), array_keys( copro_services() ) ) ),
 	) );
 	$notes = array_merge( $notes, copro_recevoir_images() );
 	copro_retour( 'copro-etat', $notes ? implode( ' ', $notes ) : 'Le site est installé. Voici ce qu\'il reste à vérifier.', (bool) $notes );
@@ -208,6 +223,21 @@ function copro_installer( $c ) {
 		}
 	}
 
+	// Page d'un service coupé : gardée en brouillon, elle revient quand on le réactive.
+	foreach ( copro_services() as $slug => $x ) {
+		$page = get_page_by_path( $slug );
+		if ( $page && ! $c['reglages'][ $slug ] && 'publish' === $page->post_status && has_shortcode( $page->post_content, 'copro_' . $slug ) ) {
+			wp_update_post( array( 'ID' => $page->ID, 'post_status' => 'draft' ) );
+			update_post_meta( $page->ID, '_copro_coupe', 1 );
+			foreach ( wp_get_associated_nav_menu_items( $page->ID, 'post_type', 'page' ) as $entree ) {
+				wp_delete_post( $entree, true );
+			}
+		} elseif ( $page && $c['reglages'][ $slug ] && 'draft' === $page->post_status && get_post_meta( $page->ID, '_copro_coupe', true ) ) {
+			delete_post_meta( $page->ID, '_copro_coupe' );
+			wp_update_post( array( 'ID' => $page->ID, 'post_status' => 'publish' ) );
+		}
+	}
+
 	// Pages.
 	$pages = array();
 	foreach ( copro_pages() as $slug => list( $titre, $contenu, $public ) ) {
@@ -247,7 +277,7 @@ function copro_installer( $c ) {
 			wp_insert_term( copro_rubriques()[ $s ][0], 'category', array( 'slug' => $s ) );
 		}
 	}
-	copro_creer_menu( $c['rubriques'], $pages['contact'] ?? 0 );
+	copro_creer_menu( $c['rubriques'], $pages );
 	if ( $c['exemples'] ) {
 		copro_creer_exemples();
 	}
@@ -294,7 +324,7 @@ function copro_recevoir_images() {
 }
 
 /** Menu principal : seulement les entrées qui manquent. */
-function copro_creer_menu( $rubriques, $contact ) {
+function copro_creer_menu( $rubriques, $pages ) {
 	$lieux = (array) get_nav_menu_locations();
 	$menu  = wp_get_nav_menu_object( $lieux['principal'] ?? 0 );
 	$menu  = $menu ? $menu : wp_get_nav_menu_object( 'Menu principal' );
@@ -317,8 +347,13 @@ function copro_creer_menu( $rubriques, $contact ) {
 			$ajouter( 'taxonomy', 'category', $cat->term_id, $r[0], $r[1], $r[2] );
 		}
 	}
-	if ( $contact ) {
-		$ajouter( 'post_type', 'page', $contact, 'Contact', '', '' );
+	foreach ( copro_services() as $s => $c ) {
+		if ( ! empty( $pages[ $s ] ) && 'publish' === get_post_status( $pages[ $s ] ) ) {
+			$ajouter( 'post_type', 'page', $pages[ $s ], $c[0], $c[1], $c[2] );
+		}
+	}
+	if ( ! empty( $pages['contact'] ) ) {
+		$ajouter( 'post_type', 'page', $pages['contact'], 'Contact', '', '' );
 	}
 	$lieux['principal'] = $id;
 	set_theme_mod( 'nav_menu_locations', $lieux );
