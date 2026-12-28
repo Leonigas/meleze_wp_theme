@@ -1,6 +1,6 @@
 # Mélèze
 
-Le site WordPress clés en main d'une résidence, pour les associations de propriétaires et les conseils syndicaux : accès réservé, documents protégés, demandes d'accès, e-mail à chaque nouvel article, et un design calme et lisible.
+Le site WordPress clés en main d'une résidence, pour les associations de propriétaires et les conseils syndicaux : accès réservé, documents protégés, demandes d'accès, contenus réservés au conseil, e-mail à chaque nouvel article, calendrier, signalements, sondages, et un design calme et lisible.
 
 ## Installer
 

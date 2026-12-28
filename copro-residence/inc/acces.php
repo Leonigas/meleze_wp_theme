@@ -9,6 +9,11 @@ function copro_est_membre() {
 	return is_user_logged_in() && current_user_can( 'read' );
 }
 
+/** Conseil syndical ou bureau, gestionnaires et administrateurs : ceux qui lisent les contenus « privés » de WordPress. */
+function copro_est_conseil( $user_id = 0 ) {
+	return user_can( $user_id ? $user_id : get_current_user_id(), 'read_private_posts' );
+}
+
 function copro_ferme() {
 	return copro_reglage( 'prive' ) && ! copro_est_membre();
 }
@@ -92,24 +97,4 @@ add_filter( 'wp_headers', function ( $h ) {
 		$h['X-Robots-Tag'] = 'noindex, nofollow';
 	}
 	return $h;
-} );
-
-// Case à cocher dans l'éditeur.
-add_action( 'add_meta_boxes', function () {
-	if ( copro_reglage( 'prive' ) ) {
-		add_meta_box( 'copro_public', 'Qui peut lire ?', function ( $post ) {
-			wp_nonce_field( 'copro_public', 'copro_public_nonce' );
-			echo '<label><input type="checkbox" name="copro_public" value="1" ' . checked( copro_est_public( $post->ID ), true, false ) . '> Visible sans connexion</label><p class="description">Laissez vide pour réserver ce contenu et ses fichiers aux copropriétaires.</p>';
-		}, array( 'page', 'post' ), 'side', 'high' );
-	}
-} );
-add_action( 'save_post', function ( $id ) {
-	if ( ! isset( $_POST['copro_public_nonce'] ) || ! wp_verify_nonce( sanitize_key( $_POST['copro_public_nonce'] ), 'copro_public' ) || wp_is_post_revision( $id ) || ! current_user_can( 'edit_post', $id ) ) {
-		return;
-	}
-	if ( empty( $_POST['copro_public'] ) ) {
-		delete_post_meta( $id, '_copro_public' );
-	} else {
-		update_post_meta( $id, '_copro_public', '1' );
-	}
 } );

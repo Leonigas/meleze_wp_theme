@@ -9,7 +9,7 @@ function copro_ecran_membres() {
 		return;
 	}
 	$attente = get_users( array( 'role' => 'copro_attente', 'orderby' => 'registered' ) );
-	$membres = get_users( array( 'role' => 'copro_membre', 'orderby' => 'display_name' ) );
+	$membres = get_users( array( 'role__in' => array( 'copro_membre', 'copro_conseil' ), 'orderby' => 'display_name' ) );
 	echo '<div class="wrap"><h1>Copropriétaires</h1>';
 	copro_note();
 	echo '<h2>Demandes à vérifier (' . count( $attente ) . ')</h2>';
@@ -29,13 +29,15 @@ function copro_ecran_membres() {
 	echo '<input type="hidden" name="action" value="copro_ajouter"><p>Une personne par ligne : <code>Prénom ; Nom ; e-mail ; lot</code>. Chacune reçoit un e-mail pour choisir son mot de passe. 50 personnes au plus par envoi.</p><textarea name="liste" rows="5" class="large-text code" placeholder="Jeanne ; Martin ; jeanne@exemple.fr ; 12"></textarea><p><button class="button">Ajouter et inviter</button></p></form>';
 	echo '<h2>Accès ouverts (' . count( $membres ) . ')</h2>';
 	if ( $membres ) {
-		echo '<table class="widefat striped"><thead><tr><th>Nom</th><th>E-mail</th><th>Lot</th><th>Dernière connexion</th><th></th></tr></thead><tbody>';
+		echo '<p>Un membre du conseil lit aussi les contenus « Le conseil seulement », et répond aux signalements. Il ne modifie pas le site.</p><table class="widefat striped"><thead><tr><th>Nom</th><th>E-mail</th><th>Lot</th><th>Dernière connexion</th><th></th></tr></thead><tbody>';
 		$limite = strtotime( '-' . COPRO_INACTIF_ANS . ' years' );
 		foreach ( $membres as $u ) {
 			$c     = (int) get_user_meta( $u->ID, 'copro_derniere_connexion', true );
 			$vieux = ( $c ? $c : strtotime( $u->user_registered . ' UTC' ) ) < $limite;
-			echo '<tr><td>' . esc_html( $u->display_name ) . '</td><td>' . esc_html( $u->user_email ) . '</td><td>' . esc_html( get_user_meta( $u->ID, 'copro_lot', true ) ) . '</td><td>' . esc_html( $c ? wp_date( 'j F Y', $c ) : 'Jamais' ) . ( $vieux ? '<br><strong>Compte à revoir : inutilisé depuis ' . (int) COPRO_INACTIF_ANS . ' ans</strong>' : '' ) . '</td><td>'
+			$conseil = in_array( 'copro_conseil', $u->roles, true );
+			echo '<tr><td>' . esc_html( $u->display_name ) . ( $conseil ? '<br><strong>Conseil</strong>' : '' ) . '</td><td>' . esc_html( $u->user_email ) . '</td><td>' . esc_html( get_user_meta( $u->ID, 'copro_lot', true ) ) . '</td><td>' . esc_html( $c ? wp_date( 'j F Y', $c ) : 'Jamais' ) . ( $vieux ? '<br><strong>Compte à revoir : inutilisé depuis ' . (int) COPRO_INACTIF_ANS . ' ans</strong>' : '' ) . '</td><td>'
 				. ( $c ? '' : copro_bouton( 'copro_membre', 'Renvoyer l\'invitation', array( 'membre' => $u->ID, 'faire' => 'inviter' ) ) )
+				. ( $conseil ? copro_bouton( 'copro_membre', 'Retirer du conseil', array( 'membre' => $u->ID, 'faire' => 'quitter' ) ) : copro_bouton( 'copro_membre', 'Mettre au conseil', array( 'membre' => $u->ID, 'faire' => 'conseil' ) ) )
 				. copro_bouton( 'copro_membre', 'Retirer l\'accès', array( 'membre' => $u->ID, 'faire' => 'retirer' ), 'button', 'Supprimer ce compte ? Cette personne ne pourra plus lire le site.' ) . '</td></tr>'; // phpcs:ignore
 		}
 		echo '</tbody></table>';
@@ -53,8 +55,13 @@ add_action( 'admin_post_copro_membre', function () {
 	}
 	// Les seuls comptes concernés : jamais un gestionnaire ni un administrateur.
 	$role = $u && 1 === count( $u->roles ) ? reset( $u->roles ) : '';
-	$bon  = in_array( $faire, array( 'accepter', 'refuser' ), true ) ? 'copro_attente' : 'copro_membre';
-	if ( $role !== $bon ) {
+	$bons = array(
+		'accepter' => array( 'copro_attente' ),
+		'refuser'  => array( 'copro_attente' ),
+		'conseil'  => array( 'copro_membre' ),
+		'quitter'  => array( 'copro_conseil' ),
+	)[ $faire ] ?? array( 'copro_membre', 'copro_conseil' );
+	if ( ! in_array( $role, $bons, true ) ) {
 		copro_retour( 'copro-membres', 'Ce compte a déjà changé.', true );
 	}
 	require_once ABSPATH . 'wp-admin/includes/user.php';
@@ -64,6 +71,14 @@ add_action( 'admin_post_copro_membre', function () {
 		case 'inviter':
 			$parti = 'accepter' === $faire ? copro_valider( $id ) : copro_envoyer_bienvenue( $u );
 			copro_retour( 'copro-membres', $parti ? "$nom a son accès et reçoit un e-mail pour choisir son mot de passe." : "L'accès de $nom est ouvert, mais l'e-mail n'est pas parti. Vérifiez l'envoi des e-mails, puis renvoyez l'invitation.", ! $parti );
+			break;
+		case 'conseil':
+			$u->set_role( 'copro_conseil' );
+			copro_retour( 'copro-membres', "$nom fait partie du conseil et lit les contenus qui lui sont réservés." );
+			break;
+		case 'quitter':
+			$u->set_role( 'copro_membre' );
+			copro_retour( 'copro-membres', "$nom ne fait plus partie du conseil et garde son accès de copropriétaire." );
 			break;
 		case 'refuser':
 			wp_delete_user( $id );

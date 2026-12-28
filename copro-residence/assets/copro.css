@@ -1,9 +1,29 @@
 .copro-form{color:var(--encre,#222)}
 .copro-form .carte+.carte{margin-top:24px}
-.copro-form .carte h2{margin-bottom:18px}
+.copro-form .carte.carte h2{margin:0 0 18px}
+.copro-form.copro-form>*+*{margin-top:20px}
+.copro-form.copro-form.copro-form>h2{margin-top:40px}
+.copro-form.copro-form .carte p+p,.copro-form.copro-form .copro-liste div p{margin-top:10px}
 .copro-form .carte .pile{margin-top:18px}
 .copro-piege{position:absolute!important;left:-9999px;width:1px;height:1px;overflow:hidden}
 .copro-form.copro-form .case{display:flex}
 .copro-message.copro-message.copro-message{margin:0 0 20px;padding:14px 18px;border-radius:8px;background:#FBEAEA;color:#8A1C1C;font-size:18px}
 .copro-message.copro-message.copro-message.ok{background:var(--doux,#E8EFE8);color:var(--encre,#222)}
 @media(max-width:860px){.copro-form .duo.duo.duo{grid-template-columns:1fr}}
+.copro-form .copro-liste.copro-liste{margin-top:18px;padding:0;list-style:none;border-top:1px solid var(--ligne,#ddd)}
+.copro-form .copro-liste.copro-liste li{margin:0;padding:18px 0;border-bottom:1px solid var(--ligne,#ddd)}
+.copro-liste li>*{display:block}
+.copro-liste b{font-size:22px;font-weight:500;line-height:1.35;overflow-wrap:anywhere}
+.copro-liste .copro-quand{color:var(--texte2,#555)}
+.copro-form .copro-etat{display:inline-block;width:max-content;margin-bottom:4px;padding:2px 14px;border-radius:16px;background:var(--doux,#E8EFE8);font-size:17px}
+.copro-form .copro-etat.nouveau{background:var(--repere,#D9A441);color:#23272B}
+.copro-form .copro-etat.encours{background:var(--accent,#1E4D42);color:#fff}
+.copro-form .copro-plus{margin-top:32px}
+.copro-form .copro-plus summary{min-height:48px;color:var(--accent,#1E4D42);font-weight:500;cursor:pointer}
+.copro-form .copro-photo{display:block;max-width:100%;height:auto;max-height:640px}
+.copro-form .copro-resultats.copro-resultats{margin:18px 0 0;padding:0;list-style:none}
+.copro-resultats li{display:grid;grid-template-columns:1fr auto;gap:0 20px}
+.copro-resultats i{grid-column:1/-1;height:12px;margin-top:4px;border-radius:6px;background:var(--accent,#1E4D42)}
+.copro-form form.pile+form.pile{margin-top:28px;padding-top:22px;border-top:1px solid var(--ligne,#ddd)}
+.calme .bloc.copro-form>p{margin-top:18px}
+.calme .menu.large{gap:0 20px;font-size:18px}

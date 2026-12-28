@@ -69,11 +69,47 @@ function copro_creer_exemples() {
 		}
 		$n += $id ? 1 : 0;
 	}
-	return $n;
+	return $n + copro_creer_exemples_services();
+}
+
+function copro_types_exemples() {
+	return array( 'post', 'copro_date', 'copro_sondage', 'copro_signalement' );
+}
+
+/** Dates, sondage et signalements d'exemple, plus un compte rendu réservé au conseil. */
+function copro_creer_exemples_services() {
+	$ids     = array();
+	$jour    = function ( $n ) {
+		return wp_date( 'Y-m-d', time() + $n * DAY_IN_SECONDS );
+	};
+	$publier = function ( $type, $titre, $plus = array() ) use ( &$ids ) {
+		$id    = (int) wp_insert_post( wp_slash( $plus + array( 'post_type' => $type, 'post_title' => $titre, 'post_status' => 'publish', 'meta_input' => array( '_copro_exemple' => 1 ) ) ) );
+		$ids[] = $id;
+		return $id;
+	};
+	$cat = get_category_by_slug( 'travaux' );
+	$publier( 'post', 'Façade sud : les trois devis à comparer', array( 'post_status' => 'private', 'post_category' => $cat ? array( $cat->term_id ) : array(), 'post_content' => copro_bloc( 'Cet article d\'exemple n\'est visible que par le conseil. Les copropriétaires ne le voient ni dans les listes, ni dans la recherche.' ) ) );
+	if ( copro_reglage( 'calendrier' ) ) {
+		copro_noter_date( $publier( 'copro_date', 'Réunion du conseil' ), $jour( 12 ), '18:00', '', 'Salle commune' );
+		copro_noter_date( $publier( 'copro_date', 'Assemblée générale' ), $jour( 45 ), '14:30', '', 'Salle des fêtes', 'La convocation arrive par courrier. Pensez à donner un pouvoir si vous êtes absent.' );
+		copro_noter_date( $publier( 'copro_date', 'Travaux de la façade sud' ), $jour( 120 ), '', $jour( 160 ), '', 'L\'accès au parking reste ouvert.' );
+	}
+	if ( copro_reglage( 'sondages' ) ) {
+		copro_noter_sondage( $publier( 'copro_sondage', 'Faut-il installer un local à vélos ?' ), array( 'Oui', 'Non', 'Sans avis' ), 'Il prendrait la place de deux casiers à skis.', $jour( 30 ) );
+	}
+	if ( copro_reglage( 'signalements' ) ) {
+		foreach ( array( array( 'Lumière du parking en panne', 'La deuxième lampe à gauche de l\'entrée ne s\'allume plus.', 'Parking', 3, 'encours', 'L\'électricien passe cette semaine.' ), array( 'La porte du local à skis ferme mal', 'Il faut la pousser fort pour qu\'elle se verrouille.', 'Local à skis', 25, 'resolu', 'La serrure a été changée.' ) ) as $s ) {
+			$id = copro_creer_signalement( $s[0], $s[1], $s[2], 0, $s[3] );
+			update_post_meta( $id, '_copro_exemple', 1 );
+			copro_suivre( $id, $s[4], $s[5] );
+			$ids[] = $id;
+		}
+	}
+	return count( array_filter( $ids ) );
 }
 
 function copro_retirer_exemples() {
-	$ids = get_posts( array( 'post_type' => array( 'post', 'attachment' ), 'post_status' => 'any', 'meta_key' => '_copro_exemple', 'numberposts' => -1, 'fields' => 'ids' ) );
+	$ids = get_posts( array( 'post_type' => array_merge( copro_types_exemples(), array( 'attachment' ) ), 'post_status' => 'any', 'meta_key' => '_copro_exemple', 'numberposts' => -1, 'fields' => 'ids' ) );
 	foreach ( $ids as $id ) {
 		'attachment' === get_post_type( $id ) ? wp_delete_attachment( $id, true ) : wp_delete_post( $id, true );
 	}

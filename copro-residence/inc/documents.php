@@ -19,14 +19,14 @@ function copro_regles_fichiers() {
 	);
 }
 
-/** Écrit ou retire les règles dans le dossier des fichiers (Apache et LiteSpeed, donc la plupart des hébergements mutualisés). */
+/** Écrit les règles dans le dossier des fichiers (Apache et LiteSpeed, donc la plupart des hébergements mutualisés). Même sur un site ouvert : les documents du conseil restent réservés. */
 function copro_proteger_dossier() {
 	require_once ABSPATH . 'wp-admin/includes/misc.php';
 	$dossier = wp_upload_dir( null, false )['basedir'];
 	if ( ! wp_mkdir_p( $dossier ) ) {
 		return false;
 	}
-	return insert_with_markers( $dossier . '/.htaccess', 'Copro documents', copro_reglage( 'prive' ) ? copro_regles_fichiers() : array() );
+	return insert_with_markers( $dossier . '/.htaccess', 'Copro documents', copro_regles_fichiers() );
 }
 
 /** Nom d'un fichier sans la taille ajoutée par WordPress : « 2026/01/photo-300x200.jpg » devient « 2026/01/photo.jpg ». */
@@ -34,9 +34,51 @@ function copro_fichier_origine( $chemin ) {
 	return preg_replace( '#(-scaled|-rotated)?(-\d+x\d+)?(\.[a-z0-9]+)$#i', '$3', $chemin );
 }
 
+/** Fichiers du site cités dans un texte, sans la taille ajoutée par WordPress. */
+function copro_chemins( $texte ) {
+	$base = wp_parse_url( wp_upload_dir( null, false )['baseurl'], PHP_URL_PATH );
+	preg_match_all( '#' . preg_quote( $base, '#' ) . '/([^"\'\s<>?\#)\\\\]+)#', $texte, $m );
+	return array_unique( array_map( function ( $f ) {
+		return copro_fichier_origine( rawurldecode( html_entity_decode( $f, ENT_QUOTES, 'UTF-8' ) ) );
+	}, $m[1] ) );
+}
+
+/** Texte d'un contenu, avec l'adresse de son image mise en avant. */
+function copro_texte_fichiers( $p ) {
+	$une = (int) get_post_thumbnail_id( $p->ID );
+	return $p->post_content . "\n" . ( $une ? wp_get_attachment_url( $une ) . "\n" : '' );
+}
+
+/** Fichier utilisé seulement dans des contenus réservés au conseil (brouillons et corbeille compris). */
+function copro_fichier_du_conseil( $relatif ) {
+	global $wpdb;
+	// L'aperçu d'un PDF, « devis-pdf-212x300.jpg », suit le PDF.
+	$fichiers = array_unique( array( copro_fichier_origine( $relatif ), preg_replace( '#-pdf\.jpg$#i', '.pdf', copro_fichier_origine( $relatif ) ) ) );
+	$conseil  = $wpdb->get_results( "SELECT ID, post_content, post_parent FROM {$wpdb->posts} WHERE post_type NOT IN ('revision','attachment') AND (post_status = 'private' OR ID IN (SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = '_copro_conseil'))" );
+	if ( ! $conseil ) {
+		return false;
+	}
+	$chemins = array();
+	foreach ( $conseil as $p ) {
+		$chemins = array_merge( $chemins, copro_chemins( copro_texte_fichiers( $p ) ) );
+	}
+	$ids     = implode( ',', array_map( 'intval', wp_list_pluck( $conseil, 'ID' ) ) );
+	$joints  = $wpdb->get_col( "SELECT m.meta_value FROM {$wpdb->posts} p JOIN {$wpdb->postmeta} m ON m.post_id = p.ID AND m.meta_key = '_wp_attached_file' WHERE p.post_type = 'attachment' AND p.post_parent IN ($ids)" ); // phpcs:ignore -- entiers.
+	$chemins = array_merge( $chemins, array_map( 'copro_fichier_origine', $joints ) );
+	if ( ! array_intersect( $fichiers, $chemins ) ) {
+		return false;
+	}
+	// Aussi utilisé dans un contenu publié pour tous, ou dans les réglages du thème : il n'est plus réservé.
+	foreach ( $wpdb->get_results( "SELECT ID, post_content FROM {$wpdb->posts} WHERE post_status = 'publish' AND post_type IN ('post','page') AND ID NOT IN ($ids)" ) as $p ) { // phpcs:ignore -- entiers.
+		if ( array_intersect( $fichiers, copro_chemins( copro_texte_fichiers( $p ) ) ) ) {
+			return false;
+		}
+	}
+	return ! array_intersect( $fichiers, copro_fichiers_publics() );
+}
+
 /** Fichiers montrés aux visiteurs : logo et photos du thème, icône, et fichiers des pages publiques. */
 function copro_fichiers_publics() {
-	$base  = wp_parse_url( wp_upload_dir( null, false )['baseurl'], PHP_URL_PATH );
 	$texte = '';
 	$mods  = (array) get_theme_mods();
 	array_walk_recursive( $mods, function ( $v ) use ( &$texte ) {
@@ -56,10 +98,7 @@ function copro_fichiers_publics() {
 	foreach ( array_filter( $ids ) as $id ) {
 		$texte .= wp_get_attachment_url( $id ) . "\n";
 	}
-	preg_match_all( '#' . preg_quote( $base, '#' ) . '/([^"\'\s<>?\#)\\\\]+)#', $texte, $m );
-	return array_unique( array_map( function ( $f ) {
-		return copro_fichier_origine( rawurldecode( $f ) );
-	}, $m[1] ) );
+	return copro_chemins( $texte );
 }
 
 add_action( 'init', function () {
@@ -76,9 +115,16 @@ function copro_envoyer_fichier( $demande ) {
 	// Type connu de WordPress seulement : jamais de code, de sauvegarde ni de fichier caché.
 	$types  = wp_get_mime_types() + array( 'svg' => 'image/svg+xml' );
 	$type   = $trouve ? wp_check_filetype( $chemin, $types )['type'] : false;
+	$relatif = $trouve ? str_replace( DIRECTORY_SEPARATOR, '/', substr( $chemin, strlen( $racine ) + 1 ) ) : '';
 	if ( ! $public && $trouve ) {
-		$relatif = str_replace( DIRECTORY_SEPARATOR, '/', substr( $chemin, strlen( $racine ) + 1 ) );
-		$public  = in_array( copro_fichier_origine( $relatif ), copro_fichiers_publics(), true );
+		$public = in_array( copro_fichier_origine( $relatif ), copro_fichiers_publics(), true );
+	}
+	if ( $public && $trouve && ! copro_est_membre() && 0 === strpos( $relatif, COPRO_DOSSIER_SIGNALEMENTS . '/' ) ) {
+		$public = false;
+	}
+	if ( $public && $trouve && ! copro_est_conseil() && copro_fichier_du_conseil( $relatif ) ) {
+		$type   = false; // Même réponse à un membre que pour un fichier qui n'existe pas.
+		$public = copro_est_membre();
 	}
 	nocache_headers();
 	header( 'X-Robots-Tag: noindex, nofollow' );
