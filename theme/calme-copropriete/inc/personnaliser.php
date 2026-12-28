@@ -26,7 +26,7 @@ add_action( 'customize_register', function ( $wp ) {
 	$wp->add_setting( 'identite', array( 'default' => calme_choix_identite( '' ), 'sanitize_callback' => 'calme_choix_identite' ) );
 	$wp->add_control( 'identite', array( 'section' => 'calme_identite', 'label' => 'Identité du site', 'type' => 'radio', 'choices' => array_map( function ( $i ) { return $i['libelle']; }, calme_identites() ) ) );
 
-	foreach ( array( 'accent' => 'Couleur principale', 'fond' => 'Couleur du fond', 'repere' => 'Couleur de repère' ) as $k => $t ) {
+	foreach ( array( 'accent' => 'Couleur principale', 'fond' => 'Couleur du fond', 'repere' => 'Contour de l\'élément sélectionné' ) as $k => $t ) {
 		$wp->add_setting( $k, array( 'default' => '', 'sanitize_callback' => 'sanitize_hex_color' ) );
 		$wp->add_control( new WP_Customize_Color_Control( $wp, $k, array( 'section' => 'calme_identite', 'label' => $t ) ) );
 	}
