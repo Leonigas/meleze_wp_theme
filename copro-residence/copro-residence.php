@@ -3,7 +3,7 @@
  * Plugin Name: Mélèze
  * Description: Le site clés en main d'une résidence : accès réservé aux copropriétaires, documents protégés, demandes d'accès, e-mail à chaque nouvel article, contact et assistant d'installation.
  * Author: Léopold Guérin
- * Version: 1.3.0
+ * Version: 1.4.0
  * Update URI: https://copro-residence.invalid/
  * Requires at least: 6.6
  * Requires PHP: 8.0
@@ -14,7 +14,7 @@ defined( 'ABSPATH' ) || exit;
 
 // Le nom commercial n'apparaît qu'ici et dans l'en-tête ci-dessus. Le code garde le préfixe neutre « copro ».
 define( 'COPRO_PRODUIT', 'Mélèze' );
-define( 'COPRO_VERSION', '1.3.0' );
+define( 'COPRO_VERSION', '1.4.0' );
 define( 'COPRO_DIR', plugin_dir_path( __FILE__ ) );
 define( 'COPRO_URL', plugin_dir_url( __FILE__ ) );
 define( 'COPRO_THEME', 'calme-copropriete' );
