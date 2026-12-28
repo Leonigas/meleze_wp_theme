@@ -8,7 +8,7 @@ defined( 'ABSPATH' ) || exit;
 function calme_identites() {
 	$img = get_template_directory_uri() . '/assets/images/';
 	$nom = get_bloginfo( 'name' );
-	return array(
+	$identites = array(
 		'foret' => array(
 			'libelle'         => 'Forêt (vert et crème)',
 			'nom'             => $nom,
@@ -68,6 +68,11 @@ function calme_identites() {
 			'menu'            => array(),
 		),
 	);
+	/**
+	 * Un thème enfant peut donner sa propre identité : mêmes clés, plus 'style' => 'foret' ou 'azur' pour la mise en page.
+	 * Ses photos et ses textes restent ainsi hors de ce thème et ne sont pas touchés par les mises à jour.
+	 */
+	return apply_filters( 'calme_identites', $identites );
 }
 
 /** Identité demandée si elle existe, sinon la dernière de la liste. */
@@ -78,6 +83,12 @@ function calme_choix_identite( $v ) {
 
 function calme_identite() {
 	return calme_choix_identite( get_theme_mod( 'identite', '' ) );
+}
+
+/** Classes de la page : la mise en page (forêt ou azur), puis l'identité si elle a son propre nom. */
+function calme_classes() {
+	$i = calme_identite();
+	return implode( ' ', array_unique( array( calme_identites()[ $i ]['style'] ?? $i, $i ) ) );
 }
 
 /** Valeur d'un réglage : celle du Personnaliser, sinon celle de l'identité. */
