@@ -3,7 +3,7 @@
 Usage : build.py <thème : dossier calme-copropriete ou son zip> <dossier copro-residence> <dossier de sortie> <cle-privee.pem> [adresse des fichiers] [notes]
 À côté de la clé : mots-interdits.txt, les noms de résidences qui ne doivent jamais sortir.
 Sortie : meleze-<version>.zip et version.json, à publier ensemble. {version} est remplacé dans l'adresse.
-Avant chaque sortie : augmenter Version et COPRO_VERSION dans copro-residence.php, et la version du thème s'il a changé.
+Avant chaque sortie : augmenter Version et COPRO_VERSION dans copro-residence.php, et le même numéro dans le thème (style.css et CALME_VERSION dans functions.php).
 Changer le nom commercial : NOM ici, plus l'en-tête et COPRO_PRODUIT dans copro-residence.php, et readme.txt."""
 import base64, hashlib, io, json, re, sys, zipfile
 from pathlib import Path
@@ -43,6 +43,7 @@ with zipfile.ZipFile(theme) as src, zipfile.ZipFile(tampon, 'w', zipfile.ZIP_DEF
         controle(i.filename, d); dst.writestr(i.filename, d)
 principal = (ext / 'copro-residence.php').read_text()
 version = re.search(r'Version: (\S+)', principal).group(1)
+if version_theme != version: sys.exit('Le thème et l\'extension doivent porter le même numéro (style.css, CALME_VERSION).')
 if f"'COPRO_VERSION', '{version}'" not in principal: sys.exit('Version et COPRO_VERSION sont différentes.')
 cible = sortie / f'meleze-{version}.zip'
 with zipfile.ZipFile(cible, 'w', zipfile.ZIP_DEFLATED) as z:

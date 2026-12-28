@@ -22,7 +22,7 @@ Les photos, le logo et les textes de la résidence vont dans un thème enfant (`
 
 ## Publier une version
 
-1. Augmenter `Version` et `COPRO_VERSION` dans `copro-residence/copro-residence.php`, et `Version` dans `theme/calme-copropriete/style.css` si le thème a changé.
+1. Augmenter `Version` et `COPRO_VERSION` dans `copro-residence/copro-residence.php`, et mettre le même numéro dans le thème : `Version` dans `style.css` et `CALME_VERSION` dans `functions.php`.
 2. `python3 build.py theme/calme-copropriete copro-residence <sortie> <clé-privée.pem> "" "Notes de version"`
    Le dossier de la clé contient aussi `mots-interdits.txt`, les noms à ne jamais publier.
 3. Créer la version `vX.Y.Z` avec le zip et `version.json`. Ne pas la publier avant que les deux fichiers y soient.
