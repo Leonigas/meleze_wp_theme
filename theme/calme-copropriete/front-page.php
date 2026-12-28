@@ -1,0 +1,29 @@
+<?php
+defined( 'ABSPATH' ) || exit;
+if ( 'page' === get_option( 'show_on_front' ) && ! is_page() ) {
+	require get_template_directory() . '/index.php';
+	return;
+}
+get_header();
+$ag = calme( 'ag_date' ) && ( ! calme( 'ag_fin' ) || wp_date( 'Y-m-d' ) <= calme( 'ag_fin' ) );
+$n  = (int) calme( 'dernieres' );
+$dernieres = $n ? get_posts( array( 'numberposts' => $n, 'suppress_filters' => false ) ) : array();
+?>
+<main id="contenu" class="accueil">
+<div class="cadre"><img class="photo" src="<?php echo esc_url( calme( 'photo' ) ); ?>" alt="<?php echo esc_attr( calme( 'photo_alt' ) ); ?>" fetchpriority="high"></div>
+<?php echo calme_motif(); ?>
+<div class="w">
+<div class="accroche"><div><h1><?php echo esc_html( calme( 'titre' ) ); ?></h1><p class="intro"><?php echo esc_html( calme( 'phrase' ) ); ?></p></div>
+<?php if ( $ag ) : ?>
+<section class="encart"><h2><?php echo esc_html( calme( 'ag_titre' ) ); ?></h2><p class="date"><?php echo esc_html( calme( 'ag_date' ) ); ?></p><p><?php echo esc_html( calme( 'ag_lieu' ) ); ?></p><?php if ( calme( 'ag_lien' ) ) : ?><a class="btn" href="<?php echo esc_url( calme( 'ag_lien' ) ); ?>">Voir les informations</a><?php endif; ?></section>
+<?php endif; ?>
+</div>
+<section class="bloc"><h2>Que voulez-vous consulter ?</h2><?php echo calme_rubriques(); ?></section>
+<?php if ( $dernieres ) : ?>
+<section class="bloc"><h2>Dernières publications</h2><ul class="lignes pub"><?php foreach ( $dernieres as $p ) { echo calme_ligne( $p, array( 'rubrique' => true ) ); } ?></ul></section>
+<?php endif; ?>
+<?php echo calme_question(); ?>
+</div>
+</main>
+<?php
+get_footer();

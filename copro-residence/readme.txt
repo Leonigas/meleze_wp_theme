@@ -1,0 +1,18 @@
+=== Mélèze ===
+Requires at least: 6.6
+Requires PHP: 8.0
+License: GPLv2 or later
+
+Le site clés en main d'une résidence : accès réservé, documents protégés, demandes d'accès, e-mail à chaque nouvel article, contact et assistant d'installation.
+
+== Installation ==
+1. Extensions > Ajouter > Téléverser, puis Activer.
+2. Mélèze > Installation : remplir le formulaire. Le thème est fourni et s'installe tout seul.
+3. Mélèze > État du site : régler chaque ligne qui n'est pas « Bon ».
+
+== À savoir ==
+* La protection des fichiers demande Apache ou LiteSpeed. Sur nginx, l'état du site donne la règle à ajouter.
+* Désactiver l'extension rend les fichiers inaccessibles, pour ne jamais les exposer. La supprimer retire cette protection.
+* Un e-mail part cinq minutes après la publication d'un article, par lots de 50. Une case de l'éditeur permet de ne pas l'envoyer.
+* Les mises à jour s'installent seules et sont signées par l'éditeur. Le thème fourni suit l'extension : ne modifiez pas ses fichiers, utilisez Personnaliser.
+* « Visible sans connexion » se coche dans l'éditeur de chaque page ou article.

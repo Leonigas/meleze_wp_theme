@@ -1,0 +1,9 @@
+.copro-form{color:var(--encre,#222)}
+.copro-form .carte+.carte{margin-top:24px}
+.copro-form .carte h2{margin-bottom:18px}
+.copro-form .carte .pile{margin-top:18px}
+.copro-piege{position:absolute!important;left:-9999px;width:1px;height:1px;overflow:hidden}
+.copro-form.copro-form .case{display:flex}
+.copro-message.copro-message.copro-message{margin:0 0 20px;padding:14px 18px;border-radius:8px;background:#FBEAEA;color:#8A1C1C;font-size:18px}
+.copro-message.copro-message.copro-message.ok{background:var(--doux,#E8EFE8);color:var(--encre,#222)}
+@media(max-width:860px){.copro-form .duo.duo.duo{grid-template-columns:1fr}}

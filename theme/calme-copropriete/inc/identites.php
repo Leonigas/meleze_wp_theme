@@ -1,0 +1,127 @@
+<?php
+/**
+ * Les deux identités livrées avec le thème.
+ * Chaque valeur peut être remplacée dans Apparence > Personnaliser, sans toucher à ce fichier.
+ */
+defined( 'ABSPATH' ) || exit;
+
+function calme_identites() {
+	$img = get_template_directory_uri() . '/assets/images/';
+	$nom = get_bloginfo( 'name' );
+	return array(
+		'foret' => array(
+			'libelle'         => 'Forêt (vert et crème)',
+			'nom'             => $nom,
+			'sous_titre'      => get_bloginfo( 'description' ),
+			'logo'            => $img . 'logo-foret.svg',
+			'accent'          => '#1E4D42',
+			'fond'            => '#F7F3EA',
+			'repere'          => '#D9A441',
+			'motif'           => 'melezes',
+			'photo'           => $img . 'paysage-foret.svg',
+			'photo_alt'       => '',
+			'photo_connexion' => $img . 'paysage-foret.svg',
+			'titre'           => $nom,
+			'phrase'          => 'Comptes rendus, règlements et nouvelles de la résidence.',
+			'bienvenue'       => 'Le site réservé aux membres.',
+			'verification'    => 'Nous vérifions votre demande, puis vous recevez un e-mail.',
+			'ecrire'          => 'Nous écrire',
+			'mail'            => '',
+			'pied'            => $nom,
+			'commentaires'    => 1,
+			'dernieres'       => 3,
+			'menu_public'     => 1,
+			'ag_titre'        => 'Prochaine assemblée générale',
+			'ag_date'         => '',
+			'ag_lieu'         => '',
+			'ag_lien'         => '',
+			'ag_fin'          => '',
+			'menu'            => array(),
+		),
+		'azur' => array(
+			'libelle'         => 'Azur (bleu et blanc)',
+			'nom'             => $nom,
+			'sous_titre'      => get_bloginfo( 'description' ),
+			'logo'            => $img . 'logo-azur.svg',
+			'accent'          => '#004AAD',
+			'fond'            => '#F6F8FB',
+			'repere'          => '#F2B81D',
+			'motif'           => 'escalier',
+			'photo'           => $img . 'paysage-azur.svg',
+			'photo_alt'       => '',
+			'photo_connexion' => $img . 'paysage-azur.svg',
+			'titre'           => $nom,
+			'phrase'          => 'Comptes rendus, règlements et nouvelles de la résidence.',
+			'bienvenue'       => 'Le site réservé aux membres.',
+			'verification'    => 'Nous vérifions votre demande, puis vous recevez un e-mail.',
+			'ecrire'          => 'Nous écrire',
+			'mail'            => '',
+			'pied'            => $nom,
+			'commentaires'    => 1,
+			'dernieres'       => 3,
+			'menu_public'     => 1,
+			'ag_titre'        => 'Prochaine assemblée générale',
+			'ag_date'         => '',
+			'ag_lieu'         => '',
+			'ag_lien'         => '',
+			'ag_fin'          => '',
+			'menu'            => array(),
+		),
+	);
+}
+
+/** Identité demandée si elle existe, sinon la dernière de la liste. */
+function calme_choix_identite( $v ) {
+	$i = calme_identites();
+	return isset( $i[ $v ] ) ? $v : array_key_last( $i );
+}
+
+function calme_identite() {
+	return calme_choix_identite( get_theme_mod( 'identite', '' ) );
+}
+
+/** Valeur d'un réglage : celle du Personnaliser, sinon celle de l'identité. */
+function calme( $cle ) {
+	$base = calme_identites()[ calme_identite() ][ $cle ] ?? '';
+	$v    = get_theme_mod( $cle, null );
+	return ( null === $v || '' === $v ) ? $base : $v;
+}
+
+/** Couleur mélangée au noir (part négative) ou au blanc (part positive), de -1 à 1. */
+function calme_teinte( $hex, $part ) {
+	$hex = ltrim( $hex, '#' );
+	$o   = '#';
+	foreach ( str_split( $hex, 2 ) as $c ) {
+		$c  = hexdec( $c );
+		$c  = $part < 0 ? $c * ( 1 + $part ) : $c + ( 255 - $c ) * $part;
+		$o .= str_pad( dechex( (int) round( $c ) ), 2, '0', STR_PAD_LEFT );
+	}
+	return $o;
+}
+
+/** Seules les couleurs changées dans le Personnaliser sont écrites dans la page. */
+function calme_css_reglages() {
+	$css    = '';
+	$base   = calme_identites()[ calme_identite() ];
+	$accent = calme( 'accent' );
+	if ( strcasecmp( $accent, $base['accent'] ) ) {
+		$css .= '--accent:' . $accent . ';--accent-fonce:' . calme_teinte( $accent, -0.3 ) . ';--doux:' . calme_teinte( $accent, 0.9 ) . ';';
+	}
+	foreach ( array( 'fond', 'repere' ) as $c ) {
+		if ( strcasecmp( calme( $c ), $base[ $c ] ) ) {
+			$css .= '--' . $c . ':' . calme( $c ) . ';';
+		}
+	}
+	return 'body{background:' . calme( 'fond' ) . '}' . ( $css ? '.calme.calme{' . $css . '}' : '' );
+}
+
+function calme_motif() {
+	$m = calme( 'motif' );
+	if ( 'melezes' === $m ) {
+		return '<img class="motif" src="' . esc_url( get_template_directory_uri() . '/assets/images/melezes.svg' ) . '" alt="">';
+	}
+	if ( 'escalier' === $m ) {
+		return '<div class="w"><svg class="motif" viewBox="0 0 1200 64" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 4 H172 V14 H343 V24 H514 V34 H686 V44 H857 V54 H1028 V62 H1200" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"></path></svg></div>';
+	}
+	return '';
+}

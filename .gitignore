@@ -1,0 +1,4 @@
+*.pem
+*.zip
+version.json
+__pycache__/
