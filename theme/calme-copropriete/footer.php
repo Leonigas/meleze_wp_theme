@@ -13,7 +13,11 @@ foreach ( array( 'mentions-legales' => 'Mentions légales', 'politique-de-confid
 		echo '<a href="' . esc_url( calme_page( $s ) ) . '">' . esc_html( $t ) . '</a>';
 	}
 }
-?></nav></div></footer>
+?></nav><?php
+if ( calme( 'cookies_afficher' ) ) {
+	echo '<p class="cookies">' . esc_html( calme( 'cookies' ) ) . '</p>';
+}
+?></div></footer>
 </div></div>
 <?php wp_footer(); ?>
 </body>

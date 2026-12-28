@@ -72,7 +72,13 @@ function calme_identites() {
 	 * Un thème enfant peut donner sa propre identité : mêmes clés, plus 'style' => 'foret' ou 'azur' pour la mise en page.
 	 * Ses photos et ses textes restent ainsi hors de ce thème et ne sont pas touchés par les mises à jour.
 	 */
-	return apply_filters( 'calme_identites', $identites );
+	$identites = apply_filters( 'calme_identites', $identites );
+	// Réglages communs à toutes les identités, qu'un thème enfant peut aussi redéfinir.
+	$communs = array(
+		'cookies'          => 'Ce site n\'utilise aucun cookie publicitaire ni de suivi, seulement ceux nécessaires à son fonctionnement.',
+		'cookies_afficher' => 1,
+	);
+	return array_map( function ( $i ) use ( $communs ) { return $i + $communs; }, $identites );
 }
 
 /** Identité demandée si elle existe, sinon la dernière de la liste. */

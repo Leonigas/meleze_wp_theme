@@ -48,6 +48,7 @@ add_action( 'customize_register', function ( $wp ) {
 		'mail'         => array( 'entete', 'Adresse e-mail de contact' ),
 		'ecrire'       => array( 'entete', 'Texte du bouton de contact' ),
 		'pied'         => array( 'entete', 'Nom dans le pied de page' ),
+		'cookies'      => array( 'entete', 'Phrase sur les cookies, dans le pied de page' ),
 		'titre'        => array( 'accueil', 'Titre' ),
 		'phrase'       => array( 'accueil', 'Phrase sous le titre' ),
 		'photo_alt'    => array( 'accueil', 'Description de la photo' ),
@@ -65,6 +66,8 @@ add_action( 'customize_register', function ( $wp ) {
 
 	$wp->add_setting( 'menu_public', array( 'default' => '', 'sanitize_callback' => 'calme_choix_ouinon' ) );
 	$wp->add_control( 'menu_public', array( 'section' => 'calme_entete', 'label' => 'Menu et recherche visibles sans connexion', 'type' => 'select', 'choices' => array( '' => 'Selon l\'identité', '1' => 'Oui', '0' => 'Non, seulement pour les membres connectés' ) ) );
+	$wp->add_setting( 'cookies_afficher', array( 'default' => '', 'sanitize_callback' => 'calme_choix_ouinon' ) );
+	$wp->add_control( 'cookies_afficher', array( 'section' => 'calme_entete', 'label' => 'Afficher la phrase sur les cookies', 'description' => 'À masquer ou à corriger si une extension ajoute des cookies de suivi ou de publicité.', 'type' => 'select', 'choices' => array( '' => 'Oui', '0' => 'Non' ) ) );
 	$wp->add_setting( 'ag_fin', array( 'default' => '', 'sanitize_callback' => 'calme_date' ) );
 	$wp->add_control( 'ag_fin', array( 'section' => 'calme_ag', 'label' => 'Dernier jour d\'affichage', 'description' => 'L\'encart disparaît le lendemain.', 'type' => 'date' ) );
 	$wp->add_setting( 'dernieres', array( 'default' => '', 'sanitize_callback' => 'calme_nombre' ) );
