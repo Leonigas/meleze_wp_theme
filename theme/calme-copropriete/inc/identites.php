@@ -69,7 +69,7 @@ function calme_identites() {
 		),
 	);
 	/**
-	 * Un thème enfant peut donner sa propre identité : mêmes clés, plus 'style' => 'foret' ou 'azur' pour la mise en page.
+	 * Un thème enfant peut donner sa propre identité : mêmes clés, plus 'style' => 'foret' ou 'azur' pour les couleurs de base. La mise en page est la même partout.
 	 * Ses photos et ses textes restent ainsi hors de ce thème et ne sont pas touchés par les mises à jour.
 	 */
 	$identites = apply_filters( 'calme_identites', $identites );
@@ -91,7 +91,7 @@ function calme_identite() {
 	return calme_choix_identite( get_theme_mod( 'identite', '' ) );
 }
 
-/** Classes de la page : la mise en page (forêt ou azur), puis l'identité si elle a son propre nom. */
+/** Classes de la page : les couleurs de base (forêt ou azur), puis l'identité si elle a son propre nom. */
 function calme_classes() {
 	$i = calme_identite();
 	return implode( ' ', array_unique( array( calme_identites()[ $i ]['style'] ?? $i, $i ) ) );
@@ -138,7 +138,7 @@ function calme_motif() {
 		return '<img class="motif" src="' . esc_url( get_template_directory_uri() . '/assets/images/melezes.svg' ) . '" alt="">';
 	}
 	if ( 'escalier' === $m ) {
-		return '<div class="w"><svg class="motif" viewBox="0 0 1200 64" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 4 H172 V14 H343 V24 H514 V34 H686 V44 H857 V54 H1028 V62 H1200" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"></path></svg></div>';
+		return '<svg class="motif" viewBox="0 0 1200 64" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 4 H172 V14 H343 V24 H514 V34 H686 V44 H857 V54 H1028 V62 H1200" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"></path></svg>';
 	}
 	return '';
 }
