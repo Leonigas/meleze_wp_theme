@@ -4,7 +4,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'CALME_VERSION', '1.0.0' );
+define( 'CALME_VERSION', '1.1.0' );
 
 require get_template_directory() . '/inc/identites.php';
 require get_template_directory() . '/inc/personnaliser.php';
@@ -12,6 +12,7 @@ require get_template_directory() . '/inc/navigation.php';
 require get_template_directory() . '/inc/listes.php';
 require get_template_directory() . '/inc/contenu.php';
 require get_template_directory() . '/inc/comptes.php';
+require get_template_directory() . '/inc/mises-a-jour.php';
 
 add_action( 'after_setup_theme', function () {
 	add_theme_support( 'title-tag' );

@@ -14,6 +14,12 @@ Il faut WordPress 6.6, PHP 8.0 et un serveur Apache ou LiteSpeed. Sur nginx, l'�
 
 Chaque site lit `version.json` dans la dernière version publiée ici, deux fois par jour. Ce fichier est signé (Ed25519) et contient l'empreinte du zip. Un site refuse une annonce mal signée, un fichier modifié ou une version plus ancienne. La clé privée n'est pas dans ce dépôt.
 
+### Le thème seul, avec un thème enfant
+
+Un site qui a déjà ses propres extensions de comptes et d'e-mails peut utiliser le thème sans l'extension Mélèze. Le thème lit alors la même annonce signée et se met à jour lui-même, si les mises à jour automatiques sont activées pour lui dans Apparence > Thèmes. Si l'accueil ne s'affiche plus après une mise à jour, l'ancienne version est remise.
+
+Les photos, le logo et les textes de la résidence vont dans un thème enfant (`Template: calme-copropriete`) qui ajoute son identité avec le filtre `calme_identites`. Ce thème enfant n'est pas publié ici et les mises à jour n'y touchent pas.
+
 ## Publier une version
 
 1. Augmenter `Version` et `COPRO_VERSION` dans `copro-residence/copro-residence.php`, et `Version` dans `theme/calme-copropriete/style.css` si le thème a changé.

@@ -14,7 +14,7 @@ $compte = $membre
 </head>
 <body <?php body_class(); ?>>
 <?php wp_body_open(); ?>
-<div class="calme <?php echo esc_attr( calme_identite() ); ?>"><div class="calme-in">
+<div class="calme <?php echo esc_attr( calme_classes() ); ?>"><div class="calme-in">
 <a class="saut" href="#contenu">Aller au contenu</a>
 <header class="tete">
 <div class="w haut<?php echo $ouvert ? '' : ' public'; ?>">

@@ -39,7 +39,7 @@ with zipfile.ZipFile(theme) as src, zipfile.ZipFile(tampon, 'w', zipfile.ZIP_DEF
             if i.filename.endswith('/style.css'):
                 version_theme = re.search(r'^Version: (\S+)', t, re.M).group(1)
                 t = t.replace(f'Version: {version_theme}', f'Version: {version_theme}\nUpdate URI: https://copro-residence.invalid/', 1)
-            d = t.encode()
+            d = t.encode().replace(b'@@CLE@@', publique)
         controle(i.filename, d); dst.writestr(i.filename, d)
 principal = (ext / 'copro-residence.php').read_text()
 version = re.search(r'Version: (\S+)', principal).group(1)
@@ -54,7 +54,7 @@ with zipfile.ZipFile(cible, 'w', zipfile.ZIP_DEFLATED) as z:
     z.writestr('copro-residence/theme/calme-copropriete.zip', tampon.getvalue())
     z.writestr('copro-residence/theme/version.txt', version_theme)
 exige = lambda c: re.search(c + r': (\S+)', principal).group(1)
-annonce = json.dumps({'produit': 'copro-residence', 'version': version, 'fichier': adresse.replace('{version}', version),
+annonce = json.dumps({'produit': 'copro-residence', 'version': version, 'theme': version_theme, 'fichier': adresse.replace('{version}', version),
     'sha256': hashlib.sha256(cible.read_bytes()).hexdigest(), 'wordpress': exige('Requires at least'), 'php': exige('Requires PHP'),
     'teste': '7.2', 'notes': notes}, ensure_ascii=False).encode()
 (sortie / 'version.json').write_text(json.dumps({'annonce': base64.b64encode(annonce).decode(), 'signature': base64.b64encode(prive.sign(annonce)).decode()}))

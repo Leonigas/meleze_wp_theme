@@ -23,8 +23,8 @@ function calme_bouton( $form, $texte ) {
 	return preg_replace( '#(<input type="submit" value=")[^"]*(" class="um-button" id="um-submit-btn")#', '${1}' . esc_attr( $texte ) . '${2}', $form );
 }
 
-// Modèles d'e-mails : ceux du thème s'ils existent pour cette identité, sinon ceux de l'extension.
+// Modèles d'e-mails : ceux du thème enfant s'ils existent pour cette identité, sinon ceux de l'extension.
 add_filter( 'um_email_template_path', function ( $chemin, $slug ) {
-	$f = get_template_directory() . '/emails/' . calme_identite() . '/' . sanitize_key( (string) $slug ) . '.html';
+	$f = get_stylesheet_directory() . '/emails/' . calme_identite() . '/' . sanitize_key( (string) $slug ) . '.html';
 	return file_exists( $f ) ? $f : $chemin;
 }, 30, 2 );
