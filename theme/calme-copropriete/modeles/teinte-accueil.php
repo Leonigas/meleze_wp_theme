@@ -22,12 +22,12 @@ $agenda = trim( ob_get_clean() );
 <?php echo $photo; ?>
 <div class="w t-mot"><?php echo $phrase . $encart; ?></div>
 <?php endif; ?>
-<?php if ( is_user_logged_in() || calme( 'menu_public' ) ) : // Trouver une information : juste après l'assemblée, avant les nouvelles. ?>
-<section class="w t-trouver"><div><h2><label for="t-cherche">Que cherchez-vous&nbsp;?</label></h2><form class="t-cherche" role="search" method="get" action="<?php echo esc_url( home_url( '/' ) ); ?>"><div><input id="t-cherche" type="search" name="s" required placeholder="badge, parking"><button type="submit" class="btn">Chercher</button></div></form></div>
-<?php echo calme_toutes_rubriques(); ?></section>
-<?php endif; ?>
 <div class="w t-deux<?php echo $agenda ? '' : ' seul'; ?>">
 <?php if ( $dernieres ) : ?><section class="bloc"><h2>Dernières nouvelles</h2><ul class="lignes pub"><?php foreach ( $dernieres as $p ) { echo calme_ligne( $p, array( 'rubrique' => true ) ); } ?></ul></section><?php endif; ?>
 <?php echo $agenda ? '<div class="t-agenda">' . $agenda . '</div>' : ''; ?>
 </div>
+<?php if ( is_user_logged_in() || calme( 'menu_public' ) ) : // Trouver une information : sous les nouvelles. ?>
+<section class="w t-trouver"><div><h2><label for="t-cherche">Que cherchez-vous&nbsp;?</label></h2><form class="t-cherche" role="search" method="get" action="<?php echo esc_url( home_url( '/' ) ); ?>"><div><input id="t-cherche" type="search" name="s" required placeholder="badge, parking"><button type="submit" class="btn">Chercher</button></div></form></div>
+<?php echo calme_toutes_rubriques(); ?></section>
+<?php endif; ?>
 </main>
