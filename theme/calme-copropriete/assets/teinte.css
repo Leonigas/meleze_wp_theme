@@ -54,11 +54,16 @@
 .calme.teinte .t-cote .t-photo img{display:block;width:100%;height:auto}
 .calme.teinte .t-cote h1{font-size:clamp(32px,3.2vw,42px)}
 .calme.teinte .t-cote .t-ag{margin-top:36px}
-.calme.teinte .t-deux{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(280px,1fr);gap:56px 72px;margin-top:72px}
+.calme.teinte .t-deux{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(320px,1fr);gap:56px 64px;margin-top:72px}
 .calme.teinte .t-deux.seul{grid-template-columns:minmax(0,1fr)}
 .calme.teinte .t-deux .bloc{margin-top:0}
-.calme.teinte .t-agenda{display:flex;flex-direction:column;gap:48px}
-.calme.teinte .t-agenda .bloc.copro-form.copro-form.copro-form>h2{margin-top:0;font-size:25px;margin-bottom:14px}
+.calme.teinte .t-agenda{display:flex;flex-direction:column;gap:20px}
+.calme.teinte .t-agenda .bloc{padding:24px 26px 26px;background:#fff}
+.calme.teinte .t-agenda .copro-quand{color:var(--accent);font-weight:600}
+.calme.teinte .t-agenda .copro-liste b{font-weight:400}
+.calme.teinte .t-agenda .copro-liste.copro-liste li:last-child{padding-bottom:0;border-bottom:0}
+.calme.teinte .t-agenda .copro-etat{margin-top:8px;background:var(--accent);color:#fff}
+.calme.teinte .t-agenda .bloc.copro-form.copro-form.copro-form>h2{margin-top:0;font-weight:600;font-size:25px;margin-bottom:14px}
 .calme.teinte .t-agenda .copro-liste{margin-top:0}
 .calme.teinte .t-agenda .copro-liste.copro-liste li{padding:14px 0}
 .calme.teinte .t-agenda .copro-liste b{font-size:20px;line-height:1.3}
