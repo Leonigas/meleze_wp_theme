@@ -48,7 +48,7 @@
 .calme.teinte .t-ag h2::first-letter{text-transform:uppercase}
 .calme.teinte .t-ag p{margin:8px 0 6px}
 .calme.teinte .t-ag a{display:inline-flex;align-items:center;min-height:44px}
-.calme.teinte .t-cote{display:flex;gap:32px 56px;align-items:flex-end;margin-top:28px}
+.calme.teinte .t-cote{display:flex;gap:32px 56px;align-items:flex-start;margin-top:28px}
 .calme.teinte .t-cote>div{flex:1 1 260px;min-width:0}
 .calme.teinte .t-cote .t-photo{flex:0 1 min(760px,var(--photo));min-width:0}
 .calme.teinte .t-cote .t-photo img{display:block;width:100%;height:auto}
