@@ -18,9 +18,9 @@ $compte = $membre
 <a class="saut" href="#contenu">Aller au contenu</a>
 <header class="tete">
 <div class="w haut<?php echo $ouvert ? '' : ' public'; ?>">
-<a class="marque" href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php if ( calme( 'logo' ) ) : ?><img src="<?php echo esc_url( calme( 'logo' ) ); ?>" alt="" width="44" height="44"><?php endif; ?><span><?php echo esc_html( calme( 'nom' ) ); ?><small><?php echo esc_html( calme( 'sous_titre' ) ); ?></small></span></a>
+<a class="marque" href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php if ( calme( 'logo' ) && ! ( calme_est_teinte() && str_contains( calme( 'logo' ), '/assets/images/logo-' ) ) ) : // « La teinte » se passe du logo dessiné du thème. ?><img src="<?php echo esc_url( calme( 'logo' ) ); ?>" alt="" width="44" height="44"><?php endif; ?><span><?php echo esc_html( calme( 'nom' ) ); ?><small><?php echo esc_html( calme( 'sous_titre' ) ); ?></small></span></a>
 <?php if ( $ouvert ) : ?>
-<?php echo calme_recherche( 'mot' ); ?>
+<?php echo calme_est_teinte() ? '<details class="t-loupe"><summary>Rechercher</summary>' . calme_recherche( 'mot' ) . '</details>' : calme_recherche( 'mot' ); ?>
 <span class="compte"><?php echo $compte; ?></span>
 <details class="tiroir"><summary><svg width="20" height="16" viewBox="0 0 20 16" aria-hidden="true" focusable="false"><path d="M1 2 H19 M1 8 H19 M1 14 H19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>Menu</summary><div class="panneau"><?php echo calme_nav() . calme_recherche( 'mot-tel' ); ?><div class="compte"><?php echo $compte; ?></div></div></details>
 <?php else : ?>
