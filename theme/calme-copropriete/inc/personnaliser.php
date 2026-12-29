@@ -31,7 +31,7 @@ add_action( 'customize_register', function ( $wp ) {
 		$wp->add_control( new WP_Customize_Color_Control( $wp, $k, array( 'section' => 'calme_identite', 'label' => $t ) ) );
 	}
 	$wp->add_setting( 'motif', array( 'default' => '', 'sanitize_callback' => 'calme_choix_motif' ) );
-	$wp->add_control( 'motif', array( 'section' => 'calme_identite', 'label' => 'Motif', 'type' => 'select', 'choices' => array( '' => 'Celui de l\'identité', 'melezes' => 'Mélèzes', 'escalier' => 'Trait en escalier', 'aucun' => 'Aucun' ) ) );
+	$wp->add_control( 'motif', array( 'section' => 'calme_identite', 'label' => 'Motif', 'type' => 'select', 'choices' => array( '' => 'Celui de l\'identité', 'melezes' => 'Arbres', 'escalier' => 'Trait en escalier', 'aucun' => 'Aucun' ) ) );
 
 	foreach ( array(
 		'logo'            => array( 'entete', 'Logo' ),
