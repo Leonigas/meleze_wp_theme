@@ -108,7 +108,7 @@ function copro_ecran_assistant() {
 			return array( $s, $c[3], $r[ $s ] );
 		}, array_keys( copro_services() ), copro_services() ),
 		array( 'extensions', 'Installer les extensions conseillées (sauvegardes, envoi des e-mails, double authentification)', ! $fait ),
-		array( 'exemples', copro_a_des_exemples() ? 'Remplacer le contenu d\'exemple par celui de cette version (articles, dates, sondage), même modifié' : 'Ajouter un contenu d\'exemple : articles, dates, sondage (à retirer ensuite en un clic)', ! $fait ),
+		array( 'exemples', copro_a_des_exemples() ? 'Remplacer le contenu d\'exemple par celui de cette version (articles, dates, sondage, contrats, décisions), même modifié' : 'Ajouter un contenu d\'exemple : articles, dates, sondage, contrats, décisions (à retirer ensuite en un clic)', ! $fait ),
 		array( 'visuels', $fait ? 'Mettre les photos et le logo d\'exemple à la place des vôtres, qui reviendront quand vous retirerez les exemples' : 'Mettre des photos et un logo d\'exemple, en attendant les vôtres', ! $fait ),
 		array( 'demo', 'Montrer des coordonnées d\'exemple, pour une démonstration : lieu, adresse, téléphone et e-mail fictifs. Les vôtres restent enregistrées et reçoivent les messages.', $r['demo'] ),
 	) as $c ) {
@@ -230,7 +230,7 @@ function copro_installer( $c ) {
 	// Page d'un service coupé : gardée en brouillon, elle revient quand on le réactive.
 	foreach ( copro_services() as $slug => $x ) {
 		$page = get_page_by_path( $slug );
-		if ( $page && ! $c['reglages'][ $slug ] && 'publish' === $page->post_status && has_shortcode( $page->post_content, 'copro_' . $slug ) ) {
+		if ( $page && ! $c['reglages'][ $slug ] && in_array( $page->post_status, array( 'publish', 'private' ), true ) && has_shortcode( $page->post_content, 'copro_' . $slug ) ) {
 			wp_update_post( array( 'ID' => $page->ID, 'post_status' => 'draft' ) );
 			update_post_meta( $page->ID, '_copro_coupe', 1 );
 			foreach ( wp_get_associated_nav_menu_items( $page->ID, 'post_type', 'page' ) as $entree ) {
@@ -238,7 +238,7 @@ function copro_installer( $c ) {
 			}
 		} elseif ( $page && $c['reglages'][ $slug ] && 'draft' === $page->post_status && get_post_meta( $page->ID, '_copro_coupe', true ) ) {
 			delete_post_meta( $page->ID, '_copro_coupe' );
-			wp_update_post( array( 'ID' => $page->ID, 'post_status' => 'publish' ) );
+			wp_update_post( array( 'ID' => $page->ID, 'post_status' => 'publish' ) ); // Une page du conseil redevient réservée : la marque _copro_conseil est restée.
 		}
 	}
 
@@ -248,7 +248,10 @@ function copro_installer( $c ) {
 		$page = get_page_by_path( $slug );
 		$d    = array( 'post_title' => $titre, 'post_content' => $contenu, 'post_name' => $slug, 'post_type' => 'page', 'post_status' => 'publish', 'comment_status' => 'closed' );
 		$neuf = ! $page;
-		if ( $page && 'publish' !== $page->post_status ) {
+		if ( in_array( $slug, COPRO_SERVICES_CONSEIL, true ) ) {
+			$d['post_status'] = 'private';
+		}
+		if ( $page && ! in_array( $page->post_status, array( 'publish', $d['post_status'] ), true ) ) {
 			$notes[] = "La page « {$page->post_title} » existe déjà mais n'est pas publiée : publiez-la ou supprimez-la, puis relancez l'assistant.";
 		}
 		if ( $neuf ) {
@@ -355,7 +358,7 @@ function copro_creer_menu( $rubriques, $pages ) {
 		}
 	}
 	foreach ( copro_services() as $s => $c ) {
-		if ( ! empty( $pages[ $s ] ) && 'publish' === get_post_status( $pages[ $s ] ) ) {
+		if ( ! empty( $pages[ $s ] ) && in_array( get_post_status( $pages[ $s ] ), array( 'publish', 'private' ), true ) ) {
 			$ajouter( 'post_type', 'page', $pages[ $s ], $c[0], $c[1], $c[2] );
 		}
 	}

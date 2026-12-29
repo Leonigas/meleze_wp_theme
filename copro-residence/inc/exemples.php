@@ -354,10 +354,10 @@ function copro_creer_exemples() {
 }
 
 function copro_types_exemples() {
-	return array( 'post', 'copro_date', 'copro_sondage', 'copro_signalement' );
+	return array( 'post', 'copro_date', 'copro_sondage', 'copro_signalement', 'copro_contrat', 'copro_decision' );
 }
 
-/** Dates, sondage et signalements d'exemple, plus un compte rendu réservé au conseil. */
+/** Dates, sondage, signalements, contrats et décisions d'exemple, plus un compte rendu réservé au conseil. */
 function copro_creer_exemples_services() {
 	$ids     = array();
 	$jour    = function ( $n ) {
@@ -389,12 +389,31 @@ function copro_creer_exemples_services() {
 		copro_noter_sondage( $publier( 'copro_sondage', 'Faut-il installer un local à vélos ?' ), array( 'Oui', 'Non', 'Sans avis' ), 'Il serait plus petit que le projet refusé par la dernière assemblée et prendrait la place du vieux râtelier.', $jour( 30 ) );
 	}
 	if ( copro_reglage( 'signalements' ) ) {
-		foreach ( array( array( 'Lumière du parking en panne', 'La deuxième lampe à gauche de l\'entrée ne s\'allume plus.', 'Parking', 3, 'encours', 'L\'électricien passe cette semaine.' ), array( 'La porte du local à skis ferme mal', 'Il faut la pousser fort pour qu\'elle se verrouille.', 'Local à skis', 25, 'resolu', 'La serrure a été changée.' ) ) as $s ) {
+		foreach ( array( array( 'Lumière du parking en panne', 'La deuxième lampe à gauche de l\'entrée ne s\'allume plus.', 'Parking', 3, 'encours', 'L\'ampoule est commandée.', 'Électricité d\'exemple', $prochain( 2, 2 ) ), array( 'La porte du local à skis ferme mal', 'Il faut la pousser fort pour qu\'elle se verrouille.', 'Local à skis', 25, 'resolu', 'La serrure a été changée.', 'Serrurerie d\'exemple', '' ) ) as $s ) {
 			$id = copro_creer_signalement( $s[0], $s[1], $s[2], 0, $s[3] );
 			update_post_meta( $id, '_copro_exemple', 1 );
-			copro_suivre( $id, $s[4], $s[5] );
+			copro_suivre( $id, $s[4], $s[5], $s[6], $s[7] );
 			$ids[] = $id;
 		}
+	}
+	// Contrats : titre, prestataire, contact, coût, échéance, renouvellement, préavis, rappel, notes.
+	foreach ( copro_reglage( 'contrats' ) ? array(
+		array( 'Entretien de l\'ascenseur', 'Ascenseurs d\'exemple', '04 65 71 34 56', '3480', $jour( 128 ), 12, 3, 60, 'Visite toutes les six semaines. Dépannage compris, jour et nuit. L\'original est chez le syndic.' ),
+		array( 'Assurance de l\'immeuble', 'Assurances d\'exemple', 'immeuble@assurance.example', '9850', $jour( 240 ), 12, 2, 60, 'Dégâts des eaux et bris de glace compris. À comparer tous les trois ans.' ),
+		array( 'Déneigement de l\'allée et du parking', 'Entreprise d\'exemple', '04 65 71 45 67', '5200', $jour( 105 ), 0, 0, 30, 'Passage avant 7 h dès 10 cm de neige. Trois devis à demander avant l\'été.' ),
+		array( 'Entretien de la chaufferie', 'Chauffage d\'exemple', '04 65 71 56 78', '4160', $jour( 300 ), 36, 3, 90, 'Contrôle des chaudières en octobre, réglage de nuit compris.' ),
+	) : array() as $c ) {
+		$ids[] = copro_noter_fiche( 'copro_contrat', 0, $c[0], $c[8], array( 'prestataire' => $c[1], 'contact' => $c[2], 'cout' => $c[3], 'echeance' => $c[4], 'renouvellement' => $c[5], 'preavis' => $c[6], 'rappel' => $c[7], 'exemple' => 1 ) );
+	}
+	// Décisions : titre, jours écoulés, par qui, précisions, vote, suivi par, état. Elles reprennent les articles d'exemple.
+	foreach ( copro_reglage( 'decisions' ) ? array(
+		array( 'Baisser d\'un degré le chauffage des parties communes', 15, 'conseil', 'L\'économie attendue est de 7 % sur la saison.', '6 pour', 'Le gardien', 'fait' ),
+		array( 'Faire contrôler la toiture avant le printemps', 15, 'conseil', 'Deux entreprises sont à consulter. Le contrôle doit précéder l\'échafaudage de la façade.', '5 pour, 1 abstention', 'Le conseil', 'afaire' ),
+		array( 'Demander l\'avis de tous sur un local à vélos plus petit', 15, 'conseil', 'Le premier projet prenait trop de place dans le local à skis.', '6 pour', 'Le conseil', 'encours' ),
+		array( 'Rénover la façade sud', 322, 'assemblee', 'Budget voté : 260 000 € TTC. Le conseil choisit l\'entreprise parmi trois devis.', '5 860 pour, 1 240 contre, 550 abstentions (en tantièmes)', 'Le conseil', 'encours' ),
+		array( 'Ne pas créer le local à vélos prévu dans le local à skis', 322, 'assemblee', 'Le conseil prépare une version plus petite.', '3 100 pour le projet, 3 900 contre, 650 abstentions (en tantièmes)', '', 'aucun' ),
+	) : array() as $c ) {
+		$ids[] = copro_noter_fiche( 'copro_decision', 0, $c[0], $c[3], array( 'jour' => $jour( -$c[1] ), 'par' => $c[2], 'vote' => $c[4], 'responsable' => $c[5], 'etat' => $c[6], 'exemple' => 1 ) );
 	}
 	return count( array_filter( $ids ) );
 }

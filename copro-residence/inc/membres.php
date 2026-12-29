@@ -75,6 +75,7 @@ function copro_valider( $id ) {
 	}
 	$u->set_role( 'copro_membre' );
 	delete_user_meta( $id, 'copro_message' );
+	delete_user_meta( $id, 'copro_code_donne' );
 	return copro_envoyer_bienvenue( get_userdata( $id ) );
 }
 

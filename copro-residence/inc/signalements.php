@@ -36,9 +36,27 @@ function copro_creer_signalement( $titre, $texte, $lieu, $auteur, $jours = 0 ) {
 	return $id;
 }
 
-/** Ajoute une étape : nouvel état et message facultatif. */
-function copro_suivre( $id, $etat, $texte ) {
-	add_post_meta( $id, '_copro_suivi', wp_slash( array( 'date' => time(), 'etat' => $etat, 'texte' => $texte ) ) );
+/** Qui intervient, et quand, en une phrase. Vide si rien n'est noté. */
+function copro_passage( $qui, $jour, $resolu = false ) {
+	if ( $resolu || ! $jour ) {
+		return $qui ? 'Prestataire : ' . $qui : '';
+	}
+	return 'Passage prévu le ' . copro_jour( $jour ) . ( $qui ? ' (' . $qui . ')' : '' );
+}
+
+function copro_signalement_passage( $id ) {
+	return copro_passage( (string) get_post_meta( $id, '_copro_prestataire', true ), (string) get_post_meta( $id, '_copro_prevu', true ), 'resolu' === copro_signalement_etat( $id ) );
+}
+
+/** Ajoute une étape : nouvel état, message facultatif, prestataire et date prévue s'ils changent. */
+function copro_suivre( $id, $etat, $texte, $qui = null, $jour = null ) {
+	$passage = '';
+	if ( null !== $qui ) {
+		update_post_meta( $id, '_copro_prestataire', wp_slash( $qui ) );
+		update_post_meta( $id, '_copro_prevu', (string) $jour );
+		$passage = copro_passage( $qui, (string) $jour, 'resolu' === $etat );
+	}
+	add_post_meta( $id, '_copro_suivi', wp_slash( array( 'date' => time(), 'etat' => $etat, 'texte' => $texte, 'passage' => $passage ) ) );
 	update_post_meta( $id, '_copro_etat', $etat );
 	'resolu' === $etat ? update_post_meta( $id, '_copro_resolu', time() ) : delete_post_meta( $id, '_copro_resolu' );
 }
@@ -160,15 +178,23 @@ function copro_traiter_suivi() {
 	}
 	$etat  = copro_saisie( 'etat' );
 	$texte = mb_substr( sanitize_textarea_field( copro_saisie( 'reponse' ) ), 0, 2000 );
-	if ( ! isset( COPRO_ETATS[ $etat ] ) || ( ! $texte && $etat === copro_signalement_etat( $p->ID ) ) ) {
-		copro_message( 'Changez l\'état ou écrivez un message.' );
+	$qui   = mb_substr( sanitize_text_field( copro_saisie( 'prestataire' ) ), 0, 120 );
+	$jour  = copro_saisie( 'prevu' );
+	if ( $jour && ! copro_jour_bon( $jour ) ) {
+		copro_message( 'Vérifiez la date prévue.' );
 		return;
 	}
-	copro_suivre( $p->ID, $etat, $texte );
+	$change = get_post_meta( $p->ID, '_copro_prestataire', true ) !== $qui || get_post_meta( $p->ID, '_copro_prevu', true ) !== $jour;
+	if ( ! isset( COPRO_ETATS[ $etat ] ) || ( ! $texte && ! $change && $etat === copro_signalement_etat( $p->ID ) ) ) {
+		copro_message( 'Changez l\'état, l\'intervention, ou écrivez un message.' );
+		return;
+	}
+	copro_suivre( $p->ID, $etat, $texte, $change ? $qui : null, $jour );
+	$passage = copro_signalement_passage( $p->ID );
 	$u = get_userdata( (int) get_post_meta( $p->ID, '_copro_auteur', true ) );
 	if ( $u && $u->has_cap( 'read' ) && get_current_user_id() !== $u->ID ) {
 		$site = wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES );
-		wp_mail( $u->user_email, "[$site] Votre signalement : " . $p->post_title, 'Bonjour ' . ( $u->first_name ? $u->first_name : $u->display_name ) . ",\n\nVotre signalement « {$p->post_title} » a été mis à jour.\n\nÉtat : " . COPRO_ETATS[ $etat ] . ( $texte ? "\n\n$texte" : '' ) . "\n\n" . add_query_arg( 'signalement', $p->ID, get_permalink( get_queried_object_id() ) ) . "\n\n$site" );
+		wp_mail( $u->user_email, "[$site] Votre signalement : " . $p->post_title, 'Bonjour ' . ( $u->first_name ? $u->first_name : $u->display_name ) . ",\n\nVotre signalement « {$p->post_title} » a été mis à jour.\n\nÉtat : " . COPRO_ETATS[ $etat ] . ( $passage ? "\n$passage" : '' ) . ( $texte ? "\n\n$texte" : '' ) . "\n\n" . add_query_arg( 'signalement', $p->ID, get_permalink( get_queried_object_id() ) ) . "\n\n$site" );
 	}
 	copro_fini( 'suivi', array( 'signalement' => $p->ID ) );
 }
@@ -178,7 +204,7 @@ function copro_liste_signalements( $l, $page ) {
 	foreach ( $l as $p ) {
 		$etat = copro_signalement_etat( $p->ID );
 		$lieu = get_post_meta( $p->ID, '_copro_lieu', true );
-		$o   .= '<li><span class="copro-etat ' . $etat . '">' . esc_html( COPRO_ETATS[ $etat ] ) . '</span><b><a href="' . esc_url( add_query_arg( 'signalement', $p->ID, $page ) ) . '">' . esc_html( $p->post_title ) . '</a></b><span>' . esc_html( ( $lieu ? $lieu . ', s' : 'S' ) . 'ignalé le ' . get_the_date( 'j F Y', $p ) ) . '</span></li>';
+		$o   .= '<li><span class="copro-etat ' . $etat . '">' . esc_html( COPRO_ETATS[ $etat ] ) . '</span><b><a href="' . esc_url( add_query_arg( 'signalement', $p->ID, $page ) ) . '">' . esc_html( $p->post_title ) . '</a></b><span>' . esc_html( ( $lieu ? $lieu . ', s' : 'S' ) . 'ignalé le ' . get_the_date( 'j F Y', $p ) ) . '</span>' . ( copro_signalement_passage( $p->ID ) ? '<span>' . esc_html( copro_signalement_passage( $p->ID ) ) . '</span>' : '' ) . '</li>';
 	}
 	return $o . '</ul>';
 }
@@ -237,7 +263,7 @@ function copro_vue_signalement( $p, $page ) {
 		$u  = get_userdata( (int) get_post_meta( $p->ID, '_copro_auteur', true ) );
 		$o .= $u ? ' par ' . esc_html( $u->display_name ) . ' (nom visible du conseil seulement)' : '';
 	}
-	$o .= '</p>' . wpautop( esc_html( $p->post_content ) );
+	$o .= '</p>' . ( copro_signalement_passage( $p->ID ) ? '<p><strong>' . esc_html( copro_signalement_passage( $p->ID ) ) . '</strong></p>' : '' ) . wpautop( esc_html( $p->post_content ) );
 	foreach ( get_children( array( 'post_parent' => $p->ID, 'post_type' => 'attachment' ) ) as $a ) {
 		$o .= '<p><img class="copro-photo" src="' . esc_url( wp_get_attachment_url( $a->ID ) ) . '" alt="Photo du problème"></p>';
 	}
@@ -245,7 +271,7 @@ function copro_vue_signalement( $p, $page ) {
 	if ( $suivi ) {
 		$o .= '<h2>Suivi</h2><ul class="copro-liste">';
 		foreach ( array_reverse( $suivi ) as $s ) {
-			$o .= '<li><span class="copro-quand">' . esc_html( wp_date( 'j F Y', (int) $s['date'] ) ) . '</span><b>' . esc_html( COPRO_ETATS[ $s['etat'] ] ) . '</b>' . ( $s['texte'] ? '<div>' . wpautop( make_clickable( esc_html( $s['texte'] ) ) ) . '</div>' : '' ) . '</li>';
+			$o .= '<li><span class="copro-quand">' . esc_html( wp_date( 'j F Y', (int) $s['date'] ) ) . '</span><b>' . esc_html( COPRO_ETATS[ $s['etat'] ] ) . '</b>' . ( empty( $s['passage'] ) ? '' : '<span>' . esc_html( $s['passage'] ) . '</span>' ) . ( $s['texte'] ? '<div>' . wpautop( make_clickable( esc_html( $s['texte'] ) ) ) . '</div>' : '' ) . '</li>';
 		}
 		$o .= '</ul>';
 	}
@@ -256,7 +282,8 @@ function copro_vue_signalement( $p, $page ) {
 			$options .= '<option value="' . $k . '"' . selected( copro_saisie( 'etat', $etat ), $k, false ) . '>' . esc_html( $t ) . '</option>';
 		}
 		$o .= '<div class="carte"><h2>Répondre, pour le conseil</h2>' . sprintf( $debut, '' ) . '<label for="copro-etat">Où en est-on ?<select id="copro-etat" name="etat">' . $options . '</select></label>'
-			. copro_champ( 'reponse', 'Message', array( 'type' => 'zone', 'requis' => false, 'max' => 2000, 'aide' => 'Visible par tous les copropriétaires, et envoyé à la personne qui a signalé.' ) ) . '<button class="btn" type="submit">Enregistrer</button></form>'
+			. '<div class="duo">' . copro_champ( 'prestataire', 'Prestataire', array( 'requis' => false, 'valeur' => (string) get_post_meta( $p->ID, '_copro_prestataire', true ) ) ) . copro_champ( 'prevu', 'Date prévue', array( 'type' => 'date', 'requis' => false, 'valeur' => (string) get_post_meta( $p->ID, '_copro_prevu', true ) ) ) . '</div>'
+			. copro_champ( 'reponse', 'Message', array( 'type' => 'zone', 'requis' => false, 'max' => 2000, 'aide' => 'Le message, le prestataire et la date sont visibles par tous les copropriétaires, et envoyés à la personne qui a signalé.' ) ) . '<button class="btn" type="submit">Enregistrer</button></form>'
 			. sprintf( $debut, ' onsubmit="return confirm(\'Supprimer ce signalement et sa photo ?\')"' ) . '<input type="hidden" name="faire" value="supprimer"><button class="btn clair" type="submit">Supprimer ce signalement</button></form></div>';
 	}
 	return $o . '</div>';

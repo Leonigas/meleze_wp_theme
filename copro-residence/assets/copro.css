@@ -58,3 +58,34 @@
 .copro-choix input:checked+img{box-shadow:0 0 0 3px var(--surface,#fff),0 0 0 7px var(--accent,#1E4D42)}
 .copro-choix input:focus-visible+img{outline:3px solid var(--repere,#D9A441);outline-offset:8px}
 .copro-boutons{display:flex;flex-wrap:wrap;gap:12px}
+
+/* Contrats et décisions du conseil */
+.copro-form .copro-tableau{width:100%;border-collapse:collapse;font-size:18px;line-height:1.45}
+.copro-form.copro-form .copro-tableau th,.copro-form.copro-form .copro-tableau td{padding:14px 14px 14px 0;border:0;border-bottom:1px solid var(--ligne,#ddd);text-align:left;vertical-align:top}
+.copro-form.copro-form .copro-tableau thead th{border-bottom:2px solid var(--accent,#1E4D42);font-weight:600}
+.copro-form.copro-form .copro-tableau tfoot td{border-top:2px solid var(--accent,#1E4D42);border-bottom:0;font-weight:600}
+.copro-form.copro-form .copro-tableau .nombre{padding-right:0;text-align:right;font-variant-numeric:tabular-nums}
+.copro-form.copro-form .copro-tableau td.nombre{white-space:nowrap}
+.copro-tableau b{display:block;font-size:20px;font-weight:500;overflow-wrap:anywhere}
+.copro-tableau b+span{color:var(--texte2,#555)}
+.copro-tableau .copro-etat{display:block;margin:6px 0 0}
+.copro-form .copro-fiche{margin-bottom:0;border-top:1px solid var(--ligne,#ddd)}
+.copro-fiche>div{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:0 20px;padding:14px 0;border-bottom:1px solid var(--ligne,#ddd)}
+.copro-fiche dt{color:var(--texte2,#555)}
+.copro-fiche dd{margin:0;overflow-wrap:anywhere}
+.copro-fiche .copro-etat{margin:0 0 0 8px}
+.copro-form .copro-modifier{display:flex;align-items:center;width:max-content;min-height:48px}
+.copro-liste li>.copro-etat{margin-top:8px}
+@media(max-width:860px){
+.copro-form .copro-tableau,.copro-tableau tbody,.copro-tableau tfoot,.copro-tableau tr{display:block}
+.copro-tableau thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.copro-form.copro-form .copro-tableau tr{padding:16px 0;border-bottom:1px solid var(--ligne,#ddd)}
+.copro-form.copro-form .copro-tableau tbody tr:first-child{border-top:1px solid var(--ligne,#ddd)}
+.copro-form.copro-form .copro-tableau tfoot tr{display:flex;justify-content:space-between;gap:16px;border-bottom:0}
+.copro-form.copro-form .copro-tableau td,.copro-form.copro-form .copro-tableau tfoot td{display:block;padding:3px 0;border:0;text-align:left}
+.copro-form.copro-form .copro-tableau tbody td.nombre{text-align:left}
+.copro-form.copro-form .copro-tableau .sans-objet{display:none}
+.copro-tableau td[data-nom]::before{content:attr(data-nom) " : ";color:var(--texte2,#555)}
+.copro-fiche>div{grid-template-columns:1fr}
+.copro-fiche .copro-etat{margin-left:0}
+}
