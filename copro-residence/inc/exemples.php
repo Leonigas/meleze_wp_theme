@@ -144,7 +144,7 @@ function copro_exemples() {
 			. copro_tableau( array( 'Votre appartement', 'Où se trouve le casier', 'Clé à retirer' ), array(
 				array( 'E1 à E24', 'À gauche en entrant', 'Chez le gardien' ),
 				array( 'C101 à C116', 'Au fond, après l\'établi', 'Chez le gardien' ),
-			), 'Le casier porte le même numéro que l\'appartement : E12, C106...' )
+			), 'Le casier porte le même numéro que l\'appartement : E12, C101...' )
 			. $t( 'Avant la fin de la saison', true )
 			. copro_liste( array( 'Retirez votre clé avec une pièce d\'identité.', 'Videz l\'ancien râtelier et rangez vos skis dans votre casier.', 'Signalez une serrure qui coince depuis la page Signalements.' ), true ),
 			null, 'sapins' ),
@@ -291,6 +291,15 @@ function copro_maj_visuels() {
 		if ( ! copro_image_utilisee( $vieux ) ) {
 			wp_delete_attachment( $vieux, true );
 		}
+	}
+}
+
+/** 1.10.1 : le numéro donné en exemple dans l'article des casiers. Seule cette phrase change, et seulement dans un article d'exemple. */
+function copro_maj_numeros() {
+	global $wpdb;
+	$ids = $wpdb->get_col( "SELECT p.ID FROM {$wpdb->posts} p JOIN {$wpdb->postmeta} m ON m.post_id = p.ID AND m.meta_key = '_copro_exemple' WHERE p.post_type = 'post' AND p.post_content LIKE '%E12, C106...%'" );
+	foreach ( array_map( 'get_post', $ids ) as $p ) {
+		wp_update_post( wp_slash( array( 'ID' => $p->ID, 'post_content' => str_replace( 'E12, C106...', 'E12, C101...', $p->post_content ) ) ) );
 	}
 }
 

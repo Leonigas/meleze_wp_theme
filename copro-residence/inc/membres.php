@@ -19,7 +19,7 @@ function copro_creer_roles() {
 const COPRO_APPARTEMENT = 'copro_lot';
 
 /**
- * Numéro d'appartement mis en forme : des chiffres, ou des chiffres et des lettres (68, E68, C106, 12bis).
+ * Numéro d'appartement mis en forme : des chiffres, ou des chiffres et des lettres (01, A01, C101, 12bis).
  * Plusieurs appartements se séparent par une virgule. Renvoie une chaîne vide si la saisie ne convient pas.
  */
 function copro_appartement( $saisie ) {
