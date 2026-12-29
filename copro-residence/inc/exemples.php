@@ -63,6 +63,8 @@ function copro_citation( $texte ) {
 /** Images livrées avec l'extension : description, légende. Licences dans exemples/CREDITS.txt. */
 function copro_images_exemples() {
 	return array(
+		'chalet'     => array( 'Chalet en bois au bord d\'un bassin, face aux montagnes', '' ),
+		'sentier'    => array( 'Promeneuse sur un sentier, face à un sommet enneigé', '' ),
 		'accueil'    => array( 'Montagne enneigée au lever du jour', 'L\'hiver, au lever du jour' ),
 		'connexion'  => array( 'Forêt de mélèzes en automne devant une chaîne de montagnes', 'Octobre : les mélèzes changent de couleur' ),
 		'automne'    => array( 'Deux promeneurs au bord d\'un bois, face aux sommets', 'Une promenade facile à faire en famille' ),
@@ -236,7 +238,7 @@ function copro_exemples() {
 function copro_poser_visuels( $identite ) {
 	$avant = get_option( 'copro_visuels_avant' );
 	$avant = is_array( $avant ) ? $avant : array();
-	foreach ( array( 'logo' => 'logo-' . $identite, 'photo' => 'accueil', 'photo_connexion' => 'connexion' ) as $k => $cle ) {
+	foreach ( array( 'logo' => 'logo-' . $identite, 'photo' => 'chalet', 'photo_connexion' => 'sentier' ) as $k => $cle ) {
 		$id = copro_image_exemple( $cle );
 		if ( ! $id ) {
 			continue;
@@ -245,14 +247,28 @@ function copro_poser_visuels( $identite ) {
 		if ( ! copro_est_visuel_exemple( $actuel ) ) {
 			$avant[ $k ] = $actuel;
 		}
-		set_theme_mod( $k, 'photo' === $k ? wp_get_attachment_image_url( $id, '2048x2048' ) : wp_get_attachment_url( $id ) );
+		set_theme_mod( $k, wp_get_attachment_url( $id ) );
 	}
 	update_option( 'copro_visuels_avant', $avant, false );
 }
 
+/** Nom de l'image d'exemple à cette adresse, vide si c'est une autre image. */
 function copro_est_visuel_exemple( $url ) {
 	$id = $url ? attachment_url_to_postid( $url ) : 0;
-	return $id && get_post_meta( $id, '_copro_image_exemple', true );
+	return $id ? (string) get_post_meta( $id, '_copro_image_exemple', true ) : '';
+}
+
+/** 1.7.1 : les photos d'exemple trop petites pour un grand écran laissent la place aux nouvelles. Une photo mise par le client n'est jamais touchée. */
+function copro_maj_visuels() {
+	foreach ( array( 'photo' => 'chalet', 'photo_connexion' => 'sentier' ) as $k => $cle ) {
+		$cle_actuelle = copro_est_visuel_exemple( (string) get_theme_mod( $k ) );
+		if ( $cle_actuelle && $cle_actuelle !== $cle ) {
+			$id = copro_image_exemple( $cle );
+			if ( $id ) {
+				set_theme_mod( $k, wp_get_attachment_url( $id ) );
+			}
+		}
+	}
 }
 
 /** À faire avant de supprimer les images d'exemple. */

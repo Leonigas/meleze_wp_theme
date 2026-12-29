@@ -118,6 +118,7 @@ add_action( 'init', function () {
 	copro_maj_auto_conseillees();
 	if ( copro_maj_theme() ) {
 		copro_maj_textes();
+		copro_maj_visuels();
 		update_option( 'copro_version', COPRO_VERSION );
 		delete_transient( 'copro_maj_encours' );
 	} // Sinon : nouvel essai dans cinq minutes.

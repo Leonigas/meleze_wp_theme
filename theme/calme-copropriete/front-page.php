@@ -10,7 +10,7 @@ $n  = (int) calme( 'dernieres' );
 $dernieres = $n ? get_posts( array( 'numberposts' => $n, 'post_status' => apply_filters( 'calme_statuts', 'publish' ), 'suppress_filters' => false ) ) : array();
 ?>
 <main id="contenu" class="accueil">
-<div class="cadre"><img class="photo" src="<?php echo esc_url( calme( 'photo' ) ); ?>" alt="<?php echo esc_attr( calme( 'photo_alt' ) ); ?>" fetchpriority="high"></div>
+<div class="cadre"><img class="photo" <?php echo calme_photo( 'photo', array( array( '100vw', 240 ), array( '100vw', 460 ) ) ); ?> alt="<?php echo esc_attr( calme( 'photo_alt' ) ); ?>" fetchpriority="high"></div>
 <?php echo calme_motif(); ?>
 <div class="w">
 <div class="accroche"><div><h1><?php echo esc_html( calme( 'titre' ) ); ?></h1><p class="intro"><?php echo esc_html( calme( 'phrase' ) ); ?></p></div>

@@ -104,6 +104,43 @@ function calme( $cle ) {
 	return ( null === $v || '' === $v ) ? $base : $v;
 }
 
+/**
+ * Numéro dans la médiathèque d'une image donnée par son adresse, y compris une taille réduite ; 0 si elle n'y est pas.
+ * Les images livrées avec un thème ne sont donc jamais concernées.
+ */
+function calme_piece( $url ) {
+	if ( ! $url || false === strpos( $url, '/' . wp_basename( wp_get_upload_dir()['baseurl'] ) . '/' ) ) {
+		return 0;
+	}
+	$nu = preg_replace( '/-\d+x\d+(?=\.\w+$)/', '', $url );
+	foreach ( array_unique( array( $url, $nu, preg_replace( '/(?=\.\w+$)/', '-scaled', $nu ) ) ) as $u ) {
+		$id = attachment_url_to_postid( $u );
+		if ( $id ) {
+			return $id;
+		}
+	}
+	return 0;
+}
+
+/**
+ * Adresse d'une grande photo. Si elle est dans la médiathèque, le navigateur reçoit aussi les autres tailles et prend celle
+ * de l'écran : légère au téléphone, entière sur un grand écran. $cadres : largeur et hauteur du cadre au téléphone, puis à l'ordinateur.
+ */
+function calme_photo( $cle, $cadres ) {
+	$url  = calme( $cle );
+	$id   = calme_piece( $url );
+	$i    = $id ? wp_get_attachment_image_src( $id, 'full' ) : false;
+	$jeu  = $i && $i[2] ? wp_get_attachment_image_srcset( $id, 'full' ) : false;
+	if ( ! $jeu ) {
+		return 'src="' . esc_url( $url ) . '"';
+	}
+	// La photo remplit son cadre : une photo peu large pour sa hauteur est agrandie jusqu'à la hauteur du cadre.
+	$t = array_map( function ( $c ) use ( $i ) {
+		return 'max(' . $c[0] . ',' . ceil( $c[1] * $i[1] / $i[2] ) . 'px)';
+	}, $cadres );
+	return 'src="' . esc_url( $i[0] ) . '" srcset="' . esc_attr( $jeu ) . '" sizes="(max-width:860px) ' . $t[0] . ',' . $t[1] . '"';
+}
+
 /** Couleur mélangée au noir (part négative) ou au blanc (part positive), de -1 à 1. */
 function calme_teinte( $hex, $part ) {
 	$hex = ltrim( $hex, '#' );

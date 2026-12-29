@@ -121,9 +121,9 @@ function copro_controles() {
 		$l[] = array( 'faire', 'Images d\'exemple à remplacer', ucfirst( implode( ', ', $fictifs ) ) . '.' . $lien( 'admin.php?page=copro-assistant', 'Mettre les vraies' ) );
 	}
 	$photo = (string) get_theme_mod( 'photo' );
-	$image = $photo ? wp_get_attachment_metadata( attachment_url_to_postid( $photo ) ) : false;
-	if ( ! empty( $image['width'] ) && $image['width'] < 1600 ) {
-		$l[] = array( 'faire', 'Photo d\'accueil trop petite', 'Elle fait ' . (int) $image['width'] . ' pixels de large et paraîtra floue. Choisissez-en une de 1600 pixels au moins.' . $lien( 'admin.php?page=copro-assistant', 'La remplacer' ) );
+	$image = $photo ? wp_get_attachment_metadata( function_exists( 'calme_piece' ) ? calme_piece( $photo ) : attachment_url_to_postid( $photo ) ) : false;
+	if ( ! empty( $image['width'] ) && $image['width'] < 2000 ) {
+		$l[] = array( 'faire', 'Photo d\'accueil trop petite', 'Elle fait ' . (int) $image['width'] . ' pixels de large et paraîtra floue sur un grand écran. Choisissez-en une de 2560 pixels de large si possible.' . $lien( 'admin.php?page=copro-assistant', 'La remplacer' ) );
 	}
 	if ( function_exists( 'calme' ) && ! get_theme_mod( 'photo' ) ) {
 		$l[] = array( 'faire', 'Photo de la résidence à ajouter', 'L\'accueil montre un dessin.' . $lien( 'customize.php?autofocus[panel]=calme', 'Personnaliser' ) );
