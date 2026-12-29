@@ -26,8 +26,10 @@ function calme_article_ag( $avant ) {
 function calme_ag() {
 	$rendu = calme_article_ag( false );
 	$lien  = $rendu ? get_permalink( $rendu ) : '';
-	if ( calme( 'ag_date' ) && ( ! calme( 'ag_fin' ) || wp_date( 'Y-m-d' ) <= calme( 'ag_fin' ) ) ) {
-		return array( calme( 'ag_titre' ), calme( 'ag_date' ), calme( 'ag_lieu' ), calme( 'ag_lien' ), 'Voir les informations', $lien === calme( 'ag_lien' ) ? '' : $lien );
+	$ecrite = calme( 'ag_date' ) && ( ! calme( 'ag_fin' ) || wp_date( 'Y-m-d' ) <= calme( 'ag_fin' ) ) ? array( calme( 'ag_titre' ), calme( 'ag_date' ), calme( 'ag_lieu' ), calme( 'ag_lien' ), 'Voir les informations', $lien === calme( 'ag_lien' ) ? '' : $lien ) : null;
+	// « Date à venir » laisse passer une vraie date du calendrier.
+	if ( $ecrite && preg_match( '/\d/', $ecrite[1] ) ) {
+		return $ecrite;
 	}
 	foreach ( function_exists( 'copro_dates' ) && function_exists( 'copro_date_quand' ) ? copro_dates( false, 50 ) : array() as $d ) {
 		if ( 'publish' !== $d->post_status || ! calme_parle_ag( $d->post_title ) ) {
@@ -44,5 +46,5 @@ function calme_ag() {
 			$lien,
 		);
 	}
-	return $rendu ? array( 'Dernière assemblée générale', wp_strip_all_tags( get_the_title( $rendu ) ), '', $lien, 'Lire le compte rendu', '' ) : null;
+	return $ecrite ? $ecrite : ( $rendu ? array( 'Dernière assemblée générale', wp_strip_all_tags( get_the_title( $rendu ) ), '', $lien, 'Lire le compte rendu', '' ) : null );
 }

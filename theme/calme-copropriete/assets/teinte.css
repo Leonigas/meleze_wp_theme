@@ -21,7 +21,7 @@
 .calme.teinte .tete{background:none;border:0}
 .calme.teinte .haut{min-height:0;padding-top:18px;padding-bottom:0;gap:0 30px;align-items:center}
 .calme.teinte .marque{font-size:clamp(30px,3.6vw,46px);line-height:1.15;letter-spacing:-.02em;gap:16px}
-.calme.teinte .marque small{display:none}
+.calme.teinte .marque small{margin-top:1px;font-size:17px;letter-spacing:0;font-weight:400}
 .calme.teinte .compte{gap:0 30px}
 .calme.teinte .compte a{text-decoration:none}
 .calme.teinte .compte a:hover,.calme.teinte .t-loupe summary:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
@@ -38,7 +38,7 @@
 /* Accueil */
 .calme.teinte .t-photo{margin:0}
 .calme.teinte main>.t-photo{margin-top:8px}
-.calme.teinte main>.t-photo img{display:block;width:100%;height:clamp(220px,40vw,min(520px,50vh));object-fit:cover;object-position:50% 55%}
+.calme.teinte main>.t-photo img{display:block;width:100%;height:clamp(220px,40vw,min(520px,50vh));object-fit:cover}
 .calme.teinte .t-photo figcaption{padding-top:10px;font-size:17px;color:var(--texte2)}
 .calme.teinte main.accueil .t-photo h1,.calme.teinte .t-phrase h1{font-weight:500;font-size:clamp(34px,4.4vw,56px);line-height:1.1}
 .calme.teinte .t-mot{display:flex;flex-wrap:wrap;gap:40px 72px;align-items:flex-end;margin-top:56px}

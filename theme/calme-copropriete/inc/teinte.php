@@ -9,8 +9,23 @@ function calme_est_teinte() {
 	return 'teinte' === calme( 'allure' );
 }
 
-/** Fichier d'une photo du site (médiathèque), en taille réduite si elle existe ; vide sinon. */
+/** Photo livrée avec le thème enfant d'une résidence : son fichier, ou vide. */
+function calme_photo_enfant( $url ) {
+	$racine = get_stylesheet_directory_uri() . '/';
+	$f      = is_child_theme() && 0 === strpos( $url, $racine ) && ! strpos( $url, '..' ) ? get_stylesheet_directory() . '/' . substr( $url, strlen( $racine ) ) : '';
+	return $f && preg_match( '/\.(jpe?g|png|webp)$/i', $f ) && is_file( $f ) ? $f : '';
+}
+
+/** Vrai si la photo peut être lue ici : médiathèque ou thème enfant. */
+function calme_photo_lisible( $url ) {
+	return calme_piece( $url ) || calme_photo_enfant( $url );
+}
+
+/** Fichier d'une photo du site, en taille réduite si elle existe ; vide sinon. */
 function calme_fichier_photo( $url, $largeur = 0 ) {
+	if ( calme_photo_enfant( $url ) ) {
+		return calme_photo_enfant( $url );
+	}
 	$id = calme_piece( $url );
 	$f  = $id ? (string) get_attached_file( $id ) : '';
 	$m  = $id ? wp_get_attachment_metadata( $id ) : array();
@@ -183,7 +198,7 @@ function calme_teintes() {
 	static $vu = array();
 	$url = (string) calme( 'photo' );
 	if ( ! isset( $vu[ $url ] ) ) {
-		$c = calme_piece( $url ) ? calme_garde( 'couleurs-1-' . md5( $url ), function () use ( $url ) {
+		$c = calme_photo_lisible( $url ) ? calme_garde( 'couleurs-1-' . md5( $url ), function () use ( $url ) {
 			return array_map( 'calme_hex', calme_couleurs_photo( calme_fichier_photo( $url, 240 ) ) );
 		} ) : array();
 		$vu[ $url ] = $c ? $c : array( calme_identites()[ calme_identite() ]['accent'] );
@@ -206,7 +221,7 @@ function calme_dessin() {
 		return calme( 'dessin' );
 	}
 	$url = (string) calme( 'photo' );
-	if ( ! calme( 'dessin_auto' ) || ! calme_piece( $url ) ) {
+	if ( ! calme( 'dessin_auto' ) || ! calme_photo_lisible( $url ) ) {
 		return '';
 	}
 	$nom = calme_garde( 'dessin-2-' . md5( $url ), function () use ( $url ) {
@@ -282,6 +297,10 @@ function calme_dessiner( $fichier, $nom ) {
 
 /** Largeur réelle de la photo ; 0 si elle est inconnue (dessin livré avec le thème, adresse extérieure). */
 function calme_largeur_photo( $cle ) {
+	$f = calme_photo_enfant( (string) calme( $cle ) );
+	if ( $f ) {
+		return (int) ( wp_getimagesize( $f )[0] ?? 0 );
+	}
 	$i = calme_piece( calme( $cle ) );
 	$m = $i ? wp_get_attachment_metadata( $i ) : array();
 	return (int) ( $m['width'] ?? 0 );
