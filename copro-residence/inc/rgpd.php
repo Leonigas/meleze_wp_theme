@@ -12,6 +12,10 @@ add_action( 'copro_menage', function () {
 	require_once ABSPATH . 'wp-admin/includes/user.php';
 	$vieux = get_users( array( 'role' => 'copro_attente', 'fields' => 'ID', 'number' => 200, 'date_query' => array( array( 'before' => COPRO_ATTENTE_JOURS . ' days ago' ) ) ) );
 	foreach ( $vieux as $id ) {
+		// Site repris : le délai part du jour de la reprise, pas de la création du compte.
+		if ( (int) get_user_meta( $id, 'copro_attente_depuis', true ) > time() - COPRO_ATTENTE_JOURS * DAY_IN_SECONDS ) {
+			continue;
+		}
 		wp_delete_user( (int) $id );
 	}
 } );

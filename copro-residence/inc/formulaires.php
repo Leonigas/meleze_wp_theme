@@ -95,7 +95,7 @@ add_shortcode( 'copro_connexion', function () {
 		copro_message( 'Trop d\'essais. Réessayez dans quinze minutes.' );
 	}
 	return copro_message() . '<form class="pile copro-form" method="post" action="' . esc_url( site_url( 'wp-login.php', 'login_post' ) ) . '">'
-		. copro_champ( 'log', 'Adresse e-mail', array( 'auto' => 'username' ) )
+		. copro_champ( 'log', get_option( 'copro_reprise' ) ? 'Adresse e-mail ou identifiant' : 'Adresse e-mail', array( 'auto' => 'username' ) )
 		. copro_champ( 'pwd', 'Mot de passe', array( 'type' => 'password', 'auto' => 'current-password', 'max' => 4096 ) )
 		. '<label class="case"><input type="checkbox" name="rememberme" value="forever">Rester connecté</label>'
 		. '<input type="hidden" name="copro_connexion" value="1"><input type="hidden" name="redirect_to" value="' . esc_attr( $retour ) . '">'

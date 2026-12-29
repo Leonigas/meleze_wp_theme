@@ -3,7 +3,7 @@
  * Plugin Name: Résidence en ligne
  * Description: Le site clés en main d'une résidence : accès réservé aux copropriétaires, documents protégés, demandes d'accès, e-mail à chaque nouvel article, calendrier, signalements, sondages, contrats et décisions du conseil, contact et assistant d'installation.
  * Author: Léopold Guérin
- * Version: 1.9.0
+ * Version: 1.10.0
  * Update URI: https://copro-residence.invalid/
  * Requires at least: 6.6
  * Requires PHP: 8.0
@@ -14,13 +14,21 @@ defined( 'ABSPATH' ) || exit;
 
 // Le nom commercial n'apparaît qu'ici et dans l'en-tête ci-dessus. Le code garde le préfixe neutre « copro ».
 define( 'COPRO_PRODUIT', 'Résidence en ligne' );
-define( 'COPRO_VERSION', '1.9.0' );
+define( 'COPRO_VERSION', '1.10.0' );
 define( 'COPRO_DIR', plugin_dir_path( __FILE__ ) );
 define( 'COPRO_URL', plugin_dir_url( __FILE__ ) );
 define( 'COPRO_THEME', 'calme-copropriete' );
 
+/** Site tenu par Ultimate Member, pas encore repris : l'extension est installée mais ne change rien. Voir inc/reprise.php. */
+function copro_a_reprendre() {
+	return in_array( 'ultimate-member/ultimate-member.php', (array) get_option( 'active_plugins', array() ), true ) && ! get_option( 'copro_reprise' ) && ! get_option( 'copro_installe' );
+}
+
 /** Réglages du site, remplis par l'assistant. */
 function copro_reglage( $cle ) {
+	if ( in_array( $cle, array( 'prive', 'avis', 'calendrier', 'signalements', 'sondages', 'contrats', 'decisions' ), true ) && copro_a_reprendre() ) {
+		return 0;
+	}
 	$r = (array) get_option( 'copro_reglages', array() );
 	return $r[ $cle ] ?? copro_reglages_defaut()[ $cle ] ?? '';
 }
@@ -36,6 +44,8 @@ function copro_reglages_defaut() {
 		'mail'        => get_option( 'admin_email' ),
 		'hebergeur'   => '',
 		'prive'       => 1,
+		'accueil_public'  => 1,
+		'images_directes' => 0,
 		'avis'        => 1,
 		'calendrier'   => 1,
 		'signalements' => 1,
@@ -92,12 +102,15 @@ if ( is_admin() ) {
 	require COPRO_DIR . 'inc/assistant.php';
 	require COPRO_DIR . 'inc/diagnostic.php';
 	require COPRO_DIR . 'inc/admin-membres.php';
+	require COPRO_DIR . 'inc/reprise.php';
 }
 
 // Présentation de l'accueil et du menu. Le thème seul, sans cette extension, garde son ordre et son menu habituels.
-add_filter( 'calme_nouvelles_dabord', '__return_true' );
-add_filter( 'calme_menu_une_ligne', '__return_true' );
-add_filter( 'calme_cacher_vides', '__return_true' );
+foreach ( array( 'calme_nouvelles_dabord', 'calme_menu_une_ligne', 'calme_cacher_vides' ) as $copro_filtre ) {
+	add_filter( $copro_filtre, function () {
+		return ! copro_a_reprendre();
+	} );
+}
 
 register_activation_hook( __FILE__, function () {
 	copro_creer_roles();

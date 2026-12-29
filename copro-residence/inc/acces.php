@@ -1,6 +1,6 @@
 <?php
 /**
- * Accès réservé : sans compte validé, seules l'accueil et les pages marquées « visibles sans connexion » s'ouvrent.
+ * Accès réservé : sans compte validé, seules l'accueil (au choix) et les pages marquées « visibles sans connexion » s'ouvrent.
  */
 defined( 'ABSPATH' ) || exit;
 
@@ -48,7 +48,7 @@ add_action( 'template_redirect', function () {
 	if ( ! copro_ferme() || is_robots() || is_favicon() ) {
 		return;
 	}
-	if ( ! is_feed() && ! is_embed() && ( is_front_page() || ( is_singular() && copro_est_public( get_queried_object_id() ) ) ) ) {
+	if ( ! is_feed() && ! is_embed() && ( ( is_front_page() && copro_reglage( 'accueil_public' ) ) || ( is_singular() && copro_est_public( get_queried_object_id() ) ) ) ) {
 		return;
 	}
 	$connexion = copro_page( 'connexion' );

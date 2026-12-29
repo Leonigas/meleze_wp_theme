@@ -10,6 +10,10 @@ Le site WordPress clés en main d'une résidence, pour les associations de propr
 
 Il faut WordPress 6.6, PHP 8.0 et un serveur Apache ou LiteSpeed. Sur nginx, l'écran « État du site » donne la règle à ajouter.
 
+### Un site déjà en service
+
+Si le site utilise Ultimate Member, l'extension ne change rien quand on l'active. L'écran Résidence en ligne > Reprise du site reprend les comptes (identifiant, mot de passe, appartement, photo) et le choix de recevoir ou non l'e-mail des articles, garde les textes et l'identité, puis désactive Ultimate Member. Un bouton permet de revenir en arrière. Faire une sauvegarde complète avant.
+
 ## Mises à jour
 
 Chaque site lit `version.json` dans la dernière version publiée ici, deux fois par jour. Ce fichier est signé (Ed25519) et contient l'empreinte du zip. Un site refuse une annonce mal signée, un fichier modifié ou une version plus ancienne. La clé privée n'est pas dans ce dépôt.
