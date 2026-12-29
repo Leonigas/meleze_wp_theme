@@ -41,23 +41,29 @@ function copro_dates( $passees = false, $nombre = 100 ) {
 	) );
 }
 
+/** « 18 h », « 8 h 05 » */
+function copro_heure( $heure ) {
+	return (int) $heure . ' h' . ( '00' === substr( $heure, 3 ) ? '' : ' ' . substr( $heure, 3 ) );
+}
+
 function copro_date_quand( $p, $annee = true ) {
 	$debut = get_post_meta( $p->ID, '_copro_debut', true );
 	$fin   = get_post_meta( $p->ID, '_copro_fin', true );
 	$heure = get_post_meta( $p->ID, '_copro_heure', true );
-	$heure = $heure ? ' à ' . (int) $heure . ' h' . ( '00' === substr( $heure, 3 ) ? '' : ' ' . substr( $heure, 3 ) ) : '';
+	$heure = $heure ? ' à ' . copro_heure( $heure ) : '';
 	if ( $fin && $fin !== $debut ) {
 		return 'Du ' . copro_jour( $debut, $annee && substr( $debut, 0, 4 ) !== substr( $fin, 0, 4 ) ) . $heure . ' au ' . copro_jour( $fin, $annee );
 	}
 	return ucfirst( copro_jour( $debut, $annee ) ) . $heure;
 }
 
-function copro_liste_dates( $dates, $texte = true ) {
+/** $ancres : la grille du mois mène à chaque ligne. */
+function copro_liste_dates( $dates, $texte = true, $ancres = false ) {
 	$o = '<ul class="copro-liste">';
 	foreach ( $dates as $p ) {
 		$lieu = get_post_meta( $p->ID, '_copro_lieu', true );
 		$plus = get_post_meta( $p->ID, '_copro_texte', true );
-		$o   .= '<li><span class="copro-quand">' . esc_html( copro_date_quand( $p ) ) . '</span><b>' . esc_html( $p->post_title ) . '</b>'
+		$o   .= '<li' . ( $ancres ? ' id="date-' . $p->ID . '"' : '' ) . '><span class="copro-quand">' . esc_html( copro_date_quand( $p ) ) . '</span><b>' . esc_html( $p->post_title ) . '</b>'
 			. ( $lieu ? '<span>' . esc_html( $lieu ) . '</span>' : '' )
 			. ( $texte && $plus ? '<div>' . wpautop( make_clickable( esc_html( $plus ) ) ) . '</div>' : '' )
 			. ( 'private' === $p->post_status ? '<span class="copro-etat">Conseil seulement</span>' : '' ) . '</li>';
@@ -65,13 +71,131 @@ function copro_liste_dates( $dates, $texte = true ) {
 	return $o . '</ul>';
 }
 
+/** Dates qui touchent le mois « 2026-08 », même si elles ont commencé avant ou finissent après. */
+function copro_dates_du_mois( $mois ) {
+	return get_posts( array(
+		'post_type'   => 'copro_date',
+		'post_status' => copro_statuts(),
+		'numberposts' => 200,
+		'orderby'     => array( 'debut' => 'ASC', 'heure' => 'ASC' ),
+		'meta_query'  => array(
+			'debut' => array( 'key' => '_copro_debut', 'value' => $mois . '-31', 'compare' => '<=' ),
+			array( 'key' => '_copro_fin', 'value' => $mois . '-01', 'compare' => '>=' ),
+			'heure' => array( 'key' => '_copro_heure', 'compare' => 'EXISTS' ),
+		),
+	) );
+}
+
+/**
+ * Le mois en grille, du lundi au dimanche. Une date de plusieurs jours forme une barre, coupée à chaque fin de semaine.
+ * Chaque date mène à son détail, sous la grille.
+ */
+function copro_grille( $mois, $dates ) {
+	$premier = new DateTimeImmutable( $mois . '-01 12:00', wp_timezone() );
+	$nombre  = (int) $premier->format( 't' );
+	$vides   = (int) $premier->format( 'N' ) - 1;
+	$auj     = wp_date( 'Y-m-d' );
+	$o       = '<table class="copro-mois"><caption class="screen-reader-text">' . esc_html( ucfirst( wp_date( 'F Y', $premier->getTimestamp() ) ) ) . '</caption><thead><tr>';
+	foreach ( array( 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche' ) as $j ) {
+		$o .= '<th scope="col"><abbr title="' . $j . '">' . ucfirst( substr( $j, 0, 3 ) ) . '</abbr></th>';
+	}
+	$o .= '</tr></thead><tbody>';
+	for ( $lundi = 1 - $vides; $lundi <= $nombre; $lundi += 7 ) {
+		$de     = max( 1, $lundi );
+		$a      = min( $nombre, $lundi + 6 );
+		$barres = array(); // Rangée => jour => array( date, longueur ) ; la longueur est nulle après le premier jour.
+		$seules = array();
+		foreach ( $dates as $p ) {
+			$debut = get_post_meta( $p->ID, '_copro_debut', true );
+			$fin   = get_post_meta( $p->ID, '_copro_fin', true );
+			if ( $fin <= $debut ) {
+				$seules[ $debut ][] = $p;
+				continue;
+			}
+			$x = $debut < $mois . '-01' ? 1 : ( $debut > $mois . '-31' ? 99 : (int) substr( $debut, 8 ) );
+			$y = $fin > $mois . '-31' ? $nombre : (int) substr( $fin, 8 );
+			$x = max( $x, $de );
+			$y = min( $y, $a );
+			if ( $x > $y ) {
+				continue;
+			}
+			for ( $r = 0; array_intersect_key( $barres[ $r ] ?? array(), array_flip( range( $x, $y ) ) ); $r++ ); // Première rangée libre.
+			for ( $n = $x; $n <= $y; $n++ ) {
+				$barres[ $r ][ $n ] = array( $p, $n === $x ? $y - $x + 1 : 0 );
+			}
+		}
+		$o .= '<tr>';
+		for ( $n = $lundi; $n < $lundi + 7; $n++ ) {
+			if ( $n < 1 || $n > $nombre ) {
+				$o .= '<td class="hors"></td>';
+				continue;
+			}
+			$jour    = sprintf( '%s-%02d', $mois, $n );
+			$entrees = '';
+			$vide    = '';
+			foreach ( $barres as $r ) {
+				if ( ! isset( $r[ $n ] ) ) {
+					$vide .= '<li class="vide" aria-hidden="true"></li>';
+					continue;
+				}
+				list( $p, $long ) = $r[ $n ];
+				$entrees .= $vide . '<li class="barre' . ( $long ? '' : ' suite' ) . '"' . ( $long ? ' style="--jours:' . $long . '"' : '' ) . '>' . copro_lien_date( $p, ! $long ) . '</li>';
+				$vide     = '';
+			}
+			foreach ( $seules[ $jour ] ?? array() as $p ) {
+				$entrees .= '<li>' . copro_lien_date( $p ) . '</li>';
+			}
+			$o .= '<td' . ( $jour === $auj ? ' class="auj"' : '' ) . '><span class="num"' . ( $jour === $auj ? ' aria-current="date"' : '' ) . '>' . $n . '</span>' . ( $entrees ? '<ul>' . $entrees . '</ul>' : '' ) . '</td>';
+		}
+		$o .= '</tr>';
+	}
+	return $o . '</tbody></table>';
+}
+
+function copro_lien_date( $p, $suite = false ) {
+	$heure = get_post_meta( $p->ID, '_copro_heure', true );
+	$un    = get_post_meta( $p->ID, '_copro_debut', true ) === get_post_meta( $p->ID, '_copro_fin', true );
+	return '<a href="#date-' . $p->ID . '"' . ( 'private' === $p->post_status ? ' class="conseil"' : '' ) . ( $suite ? ' tabindex="-1"' : '' ) . '><span>'
+		. ( $heure && $un ? '<small>' . copro_heure( $heure ) . '</small> ' : '' ) . esc_html( $p->post_title ) . '</span></a>';
+}
+
 add_shortcode( 'copro_calendrier', function () {
 	if ( ! copro_reglage( 'calendrier' ) || copro_ferme() ) {
 		return '';
 	}
-	$dates   = copro_dates();
+	$actuel = wp_date( 'Y-m' );
+	$mois   = isset( $_GET['mois'] ) && is_string( $_GET['mois'] ) && preg_match( '/^20\d\d-(0[1-9]|1[0-2])$/', $_GET['mois'] ) ? $_GET['mois'] : $actuel; // phpcs:ignore -- lecture seule, format vérifié.
+	$nom    = function ( $m ) {
+		return wp_date( 'F Y', ( new DateTimeImmutable( $m . '-01 12:00', wp_timezone() ) )->getTimestamp() );
+	};
+	$vers   = function ( $m ) {
+		return esc_url( add_query_arg( 'mois', $m, get_permalink() ) . '#copro-mois' );
+	};
+	$fleche = function ( $n, $signe, $texte ) use ( $mois, $nom, $vers ) {
+		$m = substr( copro_mois_apres( $mois . '-01', $n ), 0, 7 );
+		return '20' !== substr( $m, 0, 2 ) ? '<span></span>' : '<a class="btn clair" rel="nofollow" href="' . $vers( $m ) . '" aria-label="' . esc_attr( $texte . ' : ' . $nom( $m ) ) . '">' . $signe . '</a>';
+	};
+	$dates   = copro_dates_du_mois( $mois );
+	$avenir  = copro_dates();
 	$passees = copro_dates( true, 30 );
-	return '<div class="copro-form">' . ( $dates ? copro_liste_dates( $dates ) : '<p>Aucune date prévue pour le moment.</p>' )
+	$o       = '<div class="copro-form copro-calendrier" id="copro-mois"><div class="copro-mois-tete"><h2>' . esc_html( ucfirst( $nom( $mois ) ) ) . '</h2>'
+		. ( $mois !== $actuel ? '<a class="retour" href="' . $vers( $actuel ) . '">Revenir à ce mois-ci</a>' : '' )
+		. '<nav aria-label="Changer de mois">' . $fleche( -1, '←', 'Mois précédent' ) . $fleche( 1, '→', 'Mois suivant' ) . '</nav></div>'
+		. copro_grille( $mois, $dates );
+	if ( $dates ) {
+		$o .= copro_liste_dates( $dates, true, true );
+	} else {
+		$o .= '<p>Rien de prévu en ' . esc_html( $nom( $mois ) ) . '.</p>';
+		// Un mois vide mène à la date suivante, pour ne pas chercher mois après mois.
+		foreach ( $avenir as $p ) {
+			$debut = get_post_meta( $p->ID, '_copro_debut', true );
+			if ( $debut > $mois ) {
+				$o .= '<p>Prochaine date : <a href="' . $vers( substr( $debut, 0, 7 ) ) . '">' . esc_html( $p->post_title . ', ' . lcfirst( copro_date_quand( $p ) ) ) . '</a></p>';
+				break;
+			}
+		}
+	}
+	return $o . ( $avenir ? '<details class="copro-plus"><summary>Toutes les dates à venir</summary>' . copro_liste_dates( $avenir ) . '</details>' : '' )
 		. ( $passees ? '<details class="copro-plus"><summary>Dates passées</summary>' . copro_liste_dates( $passees ) . '</details>' : '' )
 		. ( current_user_can( 'edit_others_posts' ) ? '<p><a class="btn clair" href="' . esc_url( admin_url( 'post-new.php?post_type=copro_date' ) ) . '">Ajouter une date</a></p>' : '' ) . '</div>';
 } );
