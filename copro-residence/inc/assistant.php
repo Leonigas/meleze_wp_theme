@@ -419,6 +419,6 @@ function copro_installer_extension( $s ) {
 
 add_action( 'admin_notices', function () {
 	if ( ! get_option( 'copro_installe' ) && current_user_can( 'manage_options' ) && 'copro-assistant' !== ( $_GET['page'] ?? '' ) ) {
-		echo '<div class="notice notice-info"><p><strong>' . esc_html( COPRO_PRODUIT ) . ' est prêt.</strong> <a class="button button-primary" href="' . esc_url( admin_url( 'admin.php?page=copro-assistant' ) ) . '">Installer le site de la résidence</a></p></div>';
+		echo '<div class="notice notice-info"><p><strong>' . esc_html( COPRO_PRODUIT ) . ' : l\'extension est prête.</strong> <a class="button button-primary" href="' . esc_url( admin_url( 'admin.php?page=copro-assistant' ) ) . '">Installer le site de la résidence</a></p></div>';
 	}
 } );

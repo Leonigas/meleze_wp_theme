@@ -1,6 +1,6 @@
 <?php
 /**
- * Mises à jour automatiques du thème, pour un site qui n'a pas l'extension Mélèze.
+ * Mises à jour automatiques du thème, pour un site qui n'a pas l'extension Résidence en ligne.
  * Avec l'extension, c'est elle qui met le thème à jour et ce fichier ne fait rien.
  *
  * Le site lit l'annonce signée de la dernière version publiée. Le thème est pris dans le zip de cette version.

@@ -4,7 +4,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'CALME_VERSION', '1.6.0' );
+define( 'CALME_VERSION', '1.6.1' );
 
 require get_template_directory() . '/inc/identites.php';
 require get_template_directory() . '/inc/personnaliser.php';

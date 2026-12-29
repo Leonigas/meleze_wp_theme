@@ -1,12 +1,12 @@
-# Mélèze
+# Résidence en ligne
 
 Le site WordPress clés en main d'une résidence, pour les associations de propriétaires et les conseils syndicaux : accès réservé, documents protégés, demandes d'accès, contenus réservés au conseil, e-mail à chaque nouvel article, calendrier, signalements, sondages, et un design calme et lisible.
 
 ## Installer
 
-1. Télécharger `meleze-x.y.z.zip` dans la [dernière version](https://github.com/Leonigas/meleze_wp_theme/releases/latest).
+1. Télécharger `residence-en-ligne-x.y.z.zip` dans la [dernière version](https://github.com/Leonigas/meleze_wp_theme/releases/latest).
 2. Dans WordPress : Extensions > Ajouter > Téléverser, puis Activer. Le thème est à l'intérieur.
-3. Ouvrir Mélèze > Installation et remplir le formulaire.
+3. Ouvrir Résidence en ligne > Installation et remplir le formulaire.
 
 Il faut WordPress 6.6, PHP 8.0 et un serveur Apache ou LiteSpeed. Sur nginx, l'écran « État du site » donne la règle à ajouter.
 
@@ -16,7 +16,7 @@ Chaque site lit `version.json` dans la dernière version publiée ici, deux fois
 
 ### Le thème seul, avec un thème enfant
 
-Un site qui a déjà ses propres extensions de comptes et d'e-mails peut utiliser le thème sans l'extension Mélèze. Le thème lit alors la même annonce signée et se met à jour lui-même, si les mises à jour automatiques sont activées pour lui dans Apparence > Thèmes. Si l'accueil ne s'affiche plus après une mise à jour, l'ancienne version est remise.
+Un site qui a déjà ses propres extensions de comptes et d'e-mails peut utiliser le thème sans l'extension Résidence en ligne. Le thème lit alors la même annonce signée et se met à jour lui-même, si les mises à jour automatiques sont activées pour lui dans Apparence > Thèmes. Si l'accueil ne s'affiche plus après une mise à jour, l'ancienne version est remise.
 
 Les photos, le logo et les textes de la résidence vont dans un thème enfant (`Template: calme-copropriete`) qui ajoute son identité avec le filtre `calme_identites`. Ce thème enfant n'est pas publié ici et les mises à jour n'y touchent pas.
 

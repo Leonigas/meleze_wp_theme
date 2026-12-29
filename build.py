@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""Fabrique une version de Mélèze et son annonce signée.
+"""Fabrique une version de Résidence en ligne et son annonce signée.
 Usage : build.py <thème : dossier calme-copropriete ou son zip> <dossier copro-residence> <dossier de sortie> <cle-privee.pem> [adresse des fichiers] [notes]
 À côté de la clé : mots-interdits.txt, les noms de résidences qui ne doivent jamais sortir.
-Sortie : meleze-<version>.zip et version.json, à publier ensemble. {version} est remplacé dans l'adresse.
+Sortie : residence-en-ligne-<version>.zip et version.json, à publier ensemble. {version} est remplacé dans l'adresse.
 Avant chaque sortie : augmenter Version et COPRO_VERSION dans copro-residence.php, et le même numéro dans le thème (style.css et CALME_VERSION dans functions.php).
 Changer le nom commercial : NOM ici, plus l'en-tête et COPRO_PRODUIT dans copro-residence.php, et readme.txt."""
 import base64, hashlib, io, json, re, sys, zipfile
 from pathlib import Path
 from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat, load_pem_private_key
-NOM = 'Mélèze'
-ADRESSE = 'https://github.com/Leonigas/meleze_wp_theme/releases/download/v{version}/meleze-{version}.zip'
+NOM = 'Résidence en ligne'
+ADRESSE = 'https://github.com/Leonigas/meleze_wp_theme/releases/download/v{version}/residence-en-ligne-{version}.zip'
 theme, ext, sortie, cle = map(Path, sys.argv[1:5])
 adresse = sys.argv[5] if len(sys.argv) > 5 and sys.argv[5] else ADRESSE
 notes = sys.argv[6] if len(sys.argv) > 6 else ''
@@ -45,7 +45,7 @@ principal = (ext / 'copro-residence.php').read_text()
 version = re.search(r'Version: (\S+)', principal).group(1)
 if version_theme != version: sys.exit('Le thème et l\'extension doivent porter le même numéro (style.css, CALME_VERSION).')
 if f"'COPRO_VERSION', '{version}'" not in principal: sys.exit('Version et COPRO_VERSION sont différentes.')
-cible = sortie / f'meleze-{version}.zip'
+cible = sortie / f'residence-en-ligne-{version}.zip'
 with zipfile.ZipFile(cible, 'w', zipfile.ZIP_DEFLATED) as z:
     for f in sorted(ext.rglob('*')):
         if not f.is_file() or f.suffix == '.zip': continue
