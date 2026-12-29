@@ -26,7 +26,7 @@ function copro_ecran_membres() {
 	}
 	echo '<h2>Ajouter des copropriétaires</h2><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
 	wp_nonce_field( 'copro_ajouter' );
-	echo '<input type="hidden" name="action" value="copro_ajouter"><p>Une personne par ligne : <code>Prénom ; Nom ; e-mail ; appartement</code>. L\'appartement s\'écrit en chiffres, ou en chiffres et lettres : 68, E68, C106. Chacune reçoit un e-mail pour choisir son mot de passe. 50 personnes au plus par envoi.</p><textarea name="liste" rows="5" class="large-text code" placeholder="Jeanne ; Martin ; jeanne@exemple.fr ; E68"></textarea><p><button class="button">Ajouter et inviter</button></p></form>';
+	echo '<input type="hidden" name="action" value="copro_ajouter"><p>Une personne par ligne : <code>Prénom ; Nom ; e-mail ; appartement</code>. L\'appartement s\'écrit en chiffres, ou en chiffres et lettres : 01, A01, C101. Chacune reçoit un e-mail pour choisir son mot de passe. 50 personnes au plus par envoi.</p><textarea name="liste" rows="5" class="large-text code" placeholder="Jeanne ; Martin ; jeanne@exemple.fr ; A01"></textarea><p><button class="button">Ajouter et inviter</button></p></form>';
 	echo '<h2>Accès ouverts (' . count( $membres ) . ')</h2>';
 	if ( $membres ) {
 		echo '<p>Un membre du conseil lit aussi les contenus « Le conseil seulement », répond aux signalements et tient les contrats et le registre des décisions. Il ne modifie pas le site.</p><table class="widefat striped"><thead><tr><th>Nom</th><th>E-mail</th><th>Appartement</th><th>Dernière connexion</th><th></th></tr></thead><tbody>';

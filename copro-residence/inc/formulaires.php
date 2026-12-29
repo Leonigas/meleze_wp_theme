@@ -113,7 +113,7 @@ add_shortcode( 'copro_demande', function () {
 	return '<p>L\'accès est réservé aux copropriétaires. Votre demande est vérifiée avant l\'ouverture du compte.</p><div class="carte copro-form">' . copro_message() . '<form class="pile" method="post" action="">'
 		. '<div class="duo">' . copro_champ( 'prenom', 'Prénom', array( 'auto' => 'given-name', 'max' => 50 ) ) . copro_champ( 'nom', 'Nom', array( 'auto' => 'family-name', 'max' => 50 ) ) . '</div>'
 		. copro_champ( 'mail', 'Adresse e-mail', array( 'type' => 'email', 'auto' => 'email', 'max' => 100 ) )
-		. copro_champ( 'appartement', 'Numéro d\'appartement', array( 'aide' => 'Par exemple 68, E68 ou C106. Il nous sert seulement à vérifier que vous êtes copropriétaire.', 'max' => 40 ) )
+		. copro_champ( 'appartement', 'Numéro d\'appartement', array( 'aide' => 'Par exemple 01, A01 ou C101. Il nous sert seulement à vérifier que vous êtes copropriétaire.', 'max' => 40 ) )
 		. copro_code_champ()
 		. copro_champ( 'message', 'Message', array( 'type' => 'zone', 'requis' => false, 'max' => 1000 ) )
 		. copro_anti_robot( 'demande' ) . '<button class="btn" type="submit">Envoyer ma demande</button></form></div>';
@@ -133,7 +133,7 @@ function copro_traiter_demande() {
 		return;
 	}
 	if ( ! $appartement ) {
-		copro_message( 'Vérifiez votre numéro d\'appartement : des chiffres, ou des chiffres et des lettres. Par exemple 68, E68 ou C106.' );
+		copro_message( 'Vérifiez votre numéro d\'appartement : des chiffres, ou des chiffres et des lettres. Par exemple 01, A01 ou C101.' );
 		return;
 	}
 	if ( copro_trop_envois() ) {
@@ -210,7 +210,7 @@ add_shortcode( 'copro_compte', function () {
 		. copro_profil_formulaire( $u, $debut )
 		. '<div class="carte"><h2>Mes informations</h2>' . $debut . '<input type="hidden" name="quoi" value="infos"><div class="duo">'
 		. copro_champ( 'prenom', 'Prénom', array( 'valeur' => $u->first_name, 'max' => 50 ) ) . copro_champ( 'nom', 'Nom', array( 'valeur' => $u->last_name, 'max' => 50 ) ) . '</div>'
-		. copro_champ( 'appartement', 'Numéro d\'appartement', array( 'aide' => 'Par exemple 68, E68 ou C106. Séparez plusieurs appartements par une virgule.', 'valeur' => copro_appartement_de( $u->ID ), 'requis' => false, 'max' => 40 ) )
+		. copro_champ( 'appartement', 'Numéro d\'appartement', array( 'aide' => 'Par exemple 01, A01 ou C101. Séparez plusieurs appartements par une virgule.', 'valeur' => copro_appartement_de( $u->ID ), 'requis' => false, 'max' => 40 ) )
 		. ( copro_reglage( 'avis' ) ? '<label class="case"><input type="checkbox" name="avis" value="1" ' . checked( ! copro_avis_refuse( $u->ID ), true, false ) . '>Recevoir un e-mail à chaque nouvel article ou sondage</label>' : '' )
 		. '<p class="aide">Pour changer d\'adresse e-mail, écrivez-nous depuis la page Contact.</p><button class="btn" type="submit">Enregistrer</button></form></div>'
 		. '<div class="carte"><h2>Mot de passe</h2>' . $debut . '<input type="hidden" name="quoi" value="passe">'
@@ -239,7 +239,7 @@ function copro_traiter_compte() {
 		$saisie      = sanitize_text_field( copro_saisie( 'appartement' ) );
 		$appartement = copro_appartement_de( $u->ID ) === $saisie ? $saisie : copro_appartement( $saisie );
 		if ( $saisie && ! $appartement ) {
-			copro_message( 'Vérifiez votre numéro d\'appartement : des chiffres, ou des chiffres et des lettres. Par exemple 68, E68 ou C106.' );
+			copro_message( 'Vérifiez votre numéro d\'appartement : des chiffres, ou des chiffres et des lettres. Par exemple 01, A01 ou C101.' );
 			return;
 		}
 		wp_update_user( array( 'ID' => $u->ID, 'first_name' => $prenom, 'last_name' => $nom, 'display_name' => "$prenom $nom" ) );
