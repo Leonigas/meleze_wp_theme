@@ -138,13 +138,22 @@ function copro_maj_auto_conseillees() {
 	update_option( 'copro_maj_conseillees', $fait, false );
 }
 
-/** 1.7.0 : la politique de confidentialité parle d'appartement. Une page retouchée à la main n'est pas modifiée. */
+/** 1.7.0 : la politique de confidentialité parle d'appartement, puis (1.7.2) de la photo de profil. Une page retouchée à la main n'est pas modifiée. */
 function copro_maj_textes() {
 	$p = get_page_by_path( 'politique-de-confidentialite' );
-	if ( ! $p || get_post_meta( $p->ID, '_copro_texte', true ) !== md5( $p->post_content ) || false === strpos( $p->post_content, 'numéro de lot' ) ) {
+	if ( ! $p || get_post_meta( $p->ID, '_copro_texte', true ) !== md5( $p->post_content ) || '' === $p->post_content ) {
 		return;
 	}
-	wp_update_post( wp_slash( array( 'ID' => $p->ID, 'post_content' => str_replace( 'numéro de lot', 'numéro d\'appartement', $p->post_content ) ) ) );
+	$t = str_replace( 'numéro de lot', 'numéro d\'appartement', $p->post_content );
+	// 1.7.2 : la photo de profil, juste avant les messages.
+	$avant = "<!-- wp:paragraph -->\n<p><strong>Vos messages :";
+	if ( false === strpos( $t, 'Votre photo de profil,' ) ) {
+		$t = str_replace( $avant, copro_bloc( COPRO_TEXTE_PROFIL ) . $avant, $t );
+	}
+	if ( $t === $p->post_content ) {
+		return;
+	}
+	wp_update_post( wp_slash( array( 'ID' => $p->ID, 'post_content' => $t ) ) );
 	update_post_meta( $p->ID, '_copro_texte', md5( get_post( $p->ID )->post_content ) );
 }
 

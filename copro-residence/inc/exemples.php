@@ -63,15 +63,13 @@ function copro_citation( $texte ) {
 /** Images livrées avec l'extension : description, légende. Licences dans exemples/CREDITS.txt. */
 function copro_images_exemples() {
 	return array(
-		'chalet'     => array( 'Chalet en bois au bord d\'un bassin, face aux montagnes', '' ),
-		'sentier'    => array( 'Promeneuse sur un sentier, face à un sommet enneigé', '' ),
-		'accueil'    => array( 'Montagne enneigée au lever du jour', 'L\'hiver, au lever du jour' ),
-		'connexion'  => array( 'Forêt de mélèzes en automne devant une chaîne de montagnes', 'Octobre : les mélèzes changent de couleur' ),
-		'automne'    => array( 'Deux promeneurs au bord d\'un bois, face aux sommets', 'Une promenade facile à faire en famille' ),
-		'village'    => array( 'Chemin et chalets dans une vallée verte', 'L\'été, au village' ),
-		'telecabine' => array( 'Skieur sous une télécabine', 'La télécabine, un jour de beau temps' ),
-		'ski'        => array( 'Skieur dans une descente', 'Bonne glisse à tous' ),
-		'facade'     => array( 'Ouvriers sur un échafaudage devant une façade', 'Un chantier comparable : l\'échafaudage couvre toute la façade' ),
+		'cime'        => array( 'Montagne enneigée au lever du jour', 'L\'hiver, au lever du jour' ),
+		'melezes'     => array( 'Forêt de mélèzes en automne devant une chaîne de montagnes', 'Octobre : les mélèzes changent de couleur' ),
+		'promenade'   => array( 'Sapins et arbre doré face aux sommets', 'Une promenade facile à faire en famille' ),
+		'village'     => array( 'Chemin et chalets dans une vallée verte', 'L\'été, au village' ),
+		'cabines'     => array( 'Télécabine au-dessus des montagnes enneigées', 'La télécabine, un jour de beau temps' ),
+		'sapins'      => array( 'Sapins couverts de neige sous un ciel étoilé', 'La forêt, une nuit de neige' ),
+		'echafaudage' => array( 'Échafaudage devant la façade d\'un immeuble', 'Un chantier comparable : l\'échafaudage couvre toute la façade' ),
 		'logo-foret' => array( 'Logo d\'exemple', '' ),
 		'logo-azur'  => array( 'Logo d\'exemple', '' ),
 	);
@@ -128,7 +126,7 @@ function copro_exemples() {
 			. $t( 'Ce que nous vous demandons', true )
 			. copro_liste( array( 'Laissez l\'allée centrale libre la nuit.', 'Garez-vous entre les piquets rouges : ils restent visibles sous la neige.', 'Ne jetez pas la neige du balcon sur le passage. Prévenez d\'abord vos voisins du dessous.' ) )
 			. copro_citation( '<strong>Voiture bloquée ?</strong> Des pelles et un bac à sel vous attendent dans le local à skis. En cas d\'urgence, appelez le gardien au 04 65 71 23 45 (numéro d\'exemple).' ),
-			null, 'accueil' ),
+			null, 'cime' ),
 		array( 'Navettes gratuites vers les pistes : les horaires', 'station', 6,
 			$t( 'La navette s\'arrête devant la résidence, au pied des escaliers. Le trajet jusqu\'à la télécabine dure huit minutes.' )
 			. copro_tableau( array( 'Période', 'Premier départ', 'Dernier retour', 'Fréquence' ), array(
@@ -136,7 +134,7 @@ function copro_exemples() {
 				array( 'Hors vacances', '8 h 30', '18 h 30', 'Toutes les 30 minutes' ),
 				array( 'Samedi', '9 h 00', '17 h 30', 'Toutes les 40 minutes' ),
 			), 'Horaires d\'exemple' )
-			. copro_bloc_image( 'telecabine' )
+			. copro_bloc_image( 'cabines' )
 			. $t( 'Bon à savoir', true )
 			. copro_liste( array( 'Les skis se rangent à l\'arrière de la navette.', 'Le samedi, partez tôt : la route est chargée entre 10 h et 16 h.' ) ),
 			null, '' ),
@@ -149,7 +147,7 @@ function copro_exemples() {
 			), 'Le casier porte le même numéro que l\'appartement : E12, C106...' )
 			. $t( 'Avant la fin de la saison', true )
 			. copro_liste( array( 'Retirez votre clé avec une pièce d\'identité.', 'Videz l\'ancien râtelier et rangez vos skis dans votre casier.', 'Signalez une serrure qui coince depuis la page Signalements.' ), true ),
-			null, 'ski' ),
+			null, 'sapins' ),
 		array( 'Compte rendu de la réunion de décembre', 'comptes-rendus', 14,
 			$t( 'Six membres étaient présents. La réunion a duré une heure et demie. Voici les décisions, qui s\'en occupe et pour quand.' )
 			. copro_tableau( array( 'Sujet', 'Décision', 'Suivi par', 'Échéance' ), array(
@@ -203,10 +201,10 @@ function copro_exemples() {
 				array( '3 pièces', '400', '10 400 €', '2 600 €' ),
 			), 'Montants d\'exemple', false, array( 1, 2, 3 ) )
 			. copro_citation( '<strong>À faire avant le chantier :</strong> videz votre balcon et retirez vos stores. Une affiche rappellera la date dans chaque entrée.' ),
-			array( 'Présentation du chantier', array( 'Document d\'exemple.', 'Durée : six semaines.', 'Budget voté : 260 000 euros TTC.', 'Accès au parking maintenu pendant les travaux.' ) ), 'facade' ),
+			array( 'Présentation du chantier', array( 'Document d\'exemple.', 'Durée : six semaines.', 'Budget voté : 260 000 euros TTC.', 'Accès au parking maintenu pendant les travaux.' ) ), 'echafaudage' ),
 		array( 'Quatre saisons en photos', 'actualites', 45,
 			$t( 'Merci à tous ceux qui ont envoyé leurs photos. Touchez une image pour l\'agrandir.' )
-			. copro_galerie( array( 'accueil', 'telecabine', 'village', 'connexion', 'automne', 'ski' ) )
+			. copro_galerie( array( 'cime', 'cabines', 'village', 'melezes', 'promenade', 'sapins' ) )
 			. $t( 'Vous avez de belles vues de la vallée ? Écrivez-nous depuis la page Contact : nous les ajouterons ici.' ),
 			null, '' ),
 		array( 'Règles de vie de la résidence', 'reglements', 60,
@@ -238,7 +236,7 @@ function copro_exemples() {
 function copro_poser_visuels( $identite ) {
 	$avant = get_option( 'copro_visuels_avant' );
 	$avant = is_array( $avant ) ? $avant : array();
-	foreach ( array( 'logo' => 'logo-' . $identite, 'photo' => 'chalet', 'photo_connexion' => 'sentier' ) as $k => $cle ) {
+	foreach ( array( 'logo' => 'logo-' . $identite, 'photo' => 'cime', 'photo_connexion' => 'melezes' ) as $k => $cle ) {
 		$id = copro_image_exemple( $cle );
 		if ( ! $id ) {
 			continue;
@@ -258,17 +256,50 @@ function copro_est_visuel_exemple( $url ) {
 	return $id ? (string) get_post_meta( $id, '_copro_image_exemple', true ) : '';
 }
 
-/** 1.7.1 : les photos d'exemple trop petites pour un grand écran laissent la place aux nouvelles. Une photo mise par le client n'est jamais touchée. */
+/**
+ * 1.7.2 : remplace les photos d'exemple des versions précédentes, dans les réglages comme dans les articles d'exemple.
+ * Une photo mise par le client et un article écrit par lui ne sont jamais touchés.
+ */
 function copro_maj_visuels() {
-	foreach ( array( 'photo' => 'chalet', 'photo_connexion' => 'sentier' ) as $k => $cle ) {
-		$cle_actuelle = copro_est_visuel_exemple( (string) get_theme_mod( $k ) );
-		if ( $cle_actuelle && $cle_actuelle !== $cle ) {
-			$id = copro_image_exemple( $cle );
-			if ( $id ) {
-				set_theme_mod( $k, wp_get_attachment_url( $id ) );
+	global $wpdb;
+	$images = copro_images_exemples();
+	foreach ( array( 'chalet' => 'cime', 'accueil' => 'cime', 'sentier' => 'melezes', 'connexion' => 'melezes', 'automne' => 'promenade', 'telecabine' => 'cabines', 'ski' => 'sapins', 'facade' => 'echafaudage' ) as $avant => $cle ) {
+		$vieux = (int) current( get_posts( array( 'post_type' => 'attachment', 'post_status' => 'any', 'meta_key' => '_copro_image_exemple', 'meta_value' => $avant, 'numberposts' => 1, 'fields' => 'ids' ) ) );
+		$neuf  = $vieux ? copro_image_exemple( $cle ) : 0;
+		if ( ! $neuf ) {
+			continue;
+		}
+		foreach ( array( 'photo', 'photo_connexion' ) as $k ) {
+			if ( copro_est_visuel_exemple( (string) get_theme_mod( $k ) ) === $avant ) {
+				set_theme_mod( $k, wp_get_attachment_url( $neuf ) );
 			}
 		}
+		// Lecture directe : la mise à jour tourne sans compte connecté, et le site fermé cache alors ses articles.
+		$ids = $wpdb->get_col( "SELECT p.ID FROM {$wpdb->posts} p JOIN {$wpdb->postmeta} m ON m.post_id = p.ID AND m.meta_key = '_copro_exemple' WHERE p.post_type = 'post'" );
+		foreach ( array_map( 'get_post', $ids ) as $p ) {
+			if ( (int) get_post_thumbnail_id( $p ) === $vieux ) {
+				set_post_thumbnail( $p->ID, $neuf );
+			}
+			// Chaque bloc image qui montre l'ancienne photo devient celui de la nouvelle.
+			$texte = preg_replace_callback( '#<!-- wp:image \{"id":' . $vieux . '[,}].*?<!-- /wp:image -->#s', function () use ( $cle ) {
+				return trim( copro_bloc_image( $cle ) );
+			}, $p->post_content );
+			if ( is_string( $texte ) && $texte !== $p->post_content ) {
+				wp_update_post( wp_slash( array( 'ID' => $p->ID, 'post_content' => $texte ) ) );
+			}
+		}
+		if ( ! copro_image_utilisee( $vieux ) ) {
+			wp_delete_attachment( $vieux, true );
+		}
 	}
+}
+
+/** Une ancienne image d'exemple reprise ailleurs par le client est gardée. */
+function copro_image_utilisee( $id ) {
+	global $wpdb;
+	$nom = preg_replace( '/\.\w+$/', '', basename( (string) get_attached_file( $id ) ) );
+	return (bool) $wpdb->get_var( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_type NOT IN ('revision','attachment') AND post_content LIKE %s LIMIT 1", '%/' . $wpdb->esc_like( $nom ) . '%' ) )
+		|| $wpdb->get_var( $wpdb->prepare( "SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = '_thumbnail_id' AND meta_value = %s LIMIT 1", (string) $id ) );
 }
 
 /** À faire avant de supprimer les images d'exemple. */

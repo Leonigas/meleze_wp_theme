@@ -43,32 +43,35 @@ function copro_suivre( $id, $etat, $texte ) {
 	'resolu' === $etat ? update_post_meta( $id, '_copro_resolu', time() ) : delete_post_meta( $id, '_copro_resolu' );
 }
 
-/** Photo jointe : refaite à 1600 pixels au plus, ce qui retire aussi le lieu et l'appareil inscrits dans le fichier. Renvoie une phrase en cas de problème. */
-function copro_photo_envoyee( $id ) {
-	$f = $_FILES['photo'] ?? null;
-	if ( ! $f || ! is_string( $f['tmp_name'] ) || UPLOAD_ERR_NO_FILE === $f['error'] ) {
-		return '';
-	}
+/** Contrôle une image envoyée. Renvoie une phrase si elle ne convient pas. */
+function copro_image_illisible( $f ) {
 	$t = UPLOAD_ERR_OK === $f['error'] && is_uploaded_file( $f['tmp_name'] ) ? getimagesize( $f['tmp_name'] ) : false;
-	if ( ! $t || ! in_array( $t[2], array( IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP ), true ) || $t[0] < 2 || $t[1] < 2 || $t[0] * $t[1] > 40000000 ) {
-		return 'La photo n\'a pas pu être lue. Choisissez une image JPEG ou PNG plus légère.';
-	}
-	if ( ! $id ) {
-		return ''; // Contrôle seulement.
-	}
-	require_once ABSPATH . 'wp-admin/includes/image.php';
-	$d = wp_upload_dir( null, false );
-	$n = COPRO_DOSSIER_SIGNALEMENTS . '/' . $id . '-' . strtolower( wp_generate_password( 16, false ) ) . '.jpg';
-	$e = wp_get_image_editor( $f['tmp_name'] );
-	if ( is_wp_error( $e ) || ! wp_mkdir_p( $d['basedir'] . '/' . COPRO_DOSSIER_SIGNALEMENTS ) ) {
-		return 'La photo n\'a pas pu être enregistrée.';
+	return ! $t || ! in_array( $t[2], array( IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP ), true ) || $t[0] < 2 || $t[1] < 2 || $t[0] * $t[1] > 40000000
+		? 'La photo n\'a pas pu être lue. Choisissez une image JPEG ou PNG plus légère.' : '';
+}
+
+/** Refait une image en JPEG dans uploads, ce qui retire aussi le lieu et l'appareil inscrits dans le fichier. Renvoie une phrase en cas de problème. */
+function copro_image_refaite( $source, $relatif, $max, $carre = false ) {
+	$echec = 'La photo n\'a pas pu être enregistrée.';
+	$cible = wp_upload_dir( null, false )['basedir'] . '/' . $relatif;
+	$e     = wp_get_image_editor( $source );
+	if ( is_wp_error( $e ) || ! wp_mkdir_p( dirname( $cible ) ) ) {
+		return $echec;
 	}
 	$e->maybe_exif_rotate();
 	$g = $e->get_size();
-	$e->resize( min( 1600, $g['width'] - 1 ), min( 1600, $g['height'] - 1 ) ); // Toujours un peu plus petite : l'image est donc toujours refaite.
-	$r = $e->save( $d['basedir'] . '/' . $n, 'image/jpeg' );
+	if ( $carre ) {
+		$c = min( $g['width'], $g['height'] );
+		$t = $e->crop( (int) ( ( $g['width'] - $c ) / 2 ), (int) ( ( $g['height'] - $c ) / 2 ), $c, $c, min( $max, $c ), min( $max, $c ) );
+		if ( is_wp_error( $t ) ) {
+			return $echec;
+		}
+	} else {
+		$e->resize( min( $max, $g['width'] - 1 ), min( $max, $g['height'] - 1 ) ); // Toujours un peu plus petite : l'image est donc toujours refaite.
+	}
+	$r = $e->save( $cible, 'image/jpeg' );
 	if ( is_wp_error( $r ) ) {
-		return 'La photo n\'a pas pu être enregistrée.';
+		return $echec;
 	}
 	// Imagick garde le lieu et l'appareil, contrairement à GD : on les retire, sinon la photo n'est pas gardée.
 	if ( $e instanceof WP_Image_Editor_Imagick ) {
@@ -79,11 +82,29 @@ function copro_photo_envoyee( $id ) {
 			$i->clear();
 		} catch ( Exception $x ) {
 			wp_delete_file( $r['path'] );
-			return 'La photo n\'a pas pu être enregistrée.';
+			return $echec;
 		}
 	}
-	wp_insert_attachment( array( 'post_title' => 'Photo d\'un signalement', 'post_mime_type' => 'image/jpeg', 'post_status' => 'inherit', 'post_author' => 0 ), $r['path'], $id );
 	return '';
+}
+
+/** Photo jointe, à 1600 pixels au plus. Renvoie une phrase en cas de problème. */
+function copro_photo_envoyee( $id ) {
+	$f = $_FILES['photo'] ?? null;
+	if ( ! $f || ! is_string( $f['tmp_name'] ) || UPLOAD_ERR_NO_FILE === $f['error'] ) {
+		return '';
+	}
+	$erreur = copro_image_illisible( $f );
+	if ( $erreur || ! $id ) {
+		return $erreur; // Sans numéro : contrôle seulement.
+	}
+	require_once ABSPATH . 'wp-admin/includes/image.php';
+	$n      = COPRO_DOSSIER_SIGNALEMENTS . '/' . $id . '-' . strtolower( wp_generate_password( 16, false ) ) . '.jpg';
+	$erreur = copro_image_refaite( $f['tmp_name'], $n, 1600 );
+	if ( ! $erreur ) {
+		wp_insert_attachment( array( 'post_title' => 'Photo d\'un signalement', 'post_mime_type' => 'image/jpeg', 'post_status' => 'inherit', 'post_author' => 0 ), wp_upload_dir( null, false )['basedir'] . '/' . $n, $id );
+	}
+	return $erreur;
 }
 
 // Un signalement supprimé emporte sa photo.

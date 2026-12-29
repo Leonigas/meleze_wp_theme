@@ -1,14 +1,12 @@
 Images d'exemple de Résidence en ligne. Toutes peuvent être redistribuées et utilisées dans un cadre commercial.
 
-Photos : licence CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/deed.fr), reprises de thèmes du répertoire WordPress.org dont le fichier readme.txt déclare cette licence. Relevé du 29 décembre 2026.
-chalet.jpg      thème Resort Vacation, images/banner.jpg (photos pxhere.com, CC0) ; recadrée, couleurs adoucies
-sentier.jpg     thème Trekking Blocks, images/act-2.jpg (photos pxhere.com, CC0) ; recadrée
-accueil.jpg     thème Winterlight Blog, assets/images/bg.jpg (photos pxhere.com, CC0)
-connexion.jpg   thème WENS TrekX, assets/images/seven.jpg, https://pxhere.com/en/photo/816613
-automne.jpg     thème WENS TrekX, assets/images/two.jpg, https://pxhere.com/en/photo/892685
-village.jpg     thème Expose Travel, assets/images/destination-img10.jpg, https://pxhere.com/en/photo/1100831
-telecabine.jpg  thème Adventure Travelling, assets/images/slider-img.png (photos stocksnap.io, CC0)
-ski.jpg         thème Trekking Blocks, images/act-4.jpg (photos pxhere.com, CC0)
-facade.jpg      thème Home Renovation Agency, assets/images/about-img.png (photos pxhere.com, CC0) ; visages, marques et numéro de téléphone masqués
+Photos : licence CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/deed.fr). Aucune personne n'y est visible. Relevé du 29 décembre 2026.
+cime.jpg         https://pxhere.com/en/photo/101931 ; recadrée
+melezes.jpg      https://pxhere.com/en/photo/816613
+promenade.jpg    https://pxhere.com/en/photo/892685, par le thème WENS TrekX (WordPress.org) ; recadrée
+village.jpg      https://pxhere.com/en/photo/1100831, par le thème Expose Travel (WordPress.org)
+cabines.jpg      photo stocksnap.io, par le thème Adventure Travelling (WordPress.org) ; recadrée
+sapins.jpg       https://stocksnap.io/photo/nature-landscape-3P8I78C0UD, par le thème Big Chill (WordPress.org)
+echafaudage.jpg  https://pxhere.com/en/photo/652420, par le thème WENS RoofCraft (WordPress.org) ; recadrée, plaque masquée
 
 Logos (logo-foret.png, logo-azur.png) : dessins créés pour ce projet, même licence que l'extension.
