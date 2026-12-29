@@ -37,6 +37,7 @@ add_filter( 'wp_privacy_personal_data_exporters', function ( $l ) {
 						array( 'name' => 'Photo de profil', 'value' => copro_profil_fichier( $u->ID ) ? wp_upload_dir( null, false )['baseurl'] . '/' . copro_profil_fichier( $u->ID ) : ( copro_profils_exemples()[ copro_profil_exemple( $u->ID ) ] ?? '' ) ),
 						array( 'name' => 'Message de la demande', 'value' => (string) get_user_meta( $u->ID, 'copro_message', true ) ),
 						array( 'name' => 'E-mail à chaque nouvel article ou sondage', 'value' => copro_avis_refuse( $u->ID ) ? 'Non' : 'Oui' ),
+						array( 'name' => 'Nouvelle adresse e-mail à confirmer', 'value' => copro_adresse_attente( $u->ID )['mail'] ?? '' ),
 						array( 'name' => 'Dernière connexion', 'value' => $c ? wp_date( 'j F Y', $c ) : '' ),
 					),
 				);
@@ -59,7 +60,7 @@ add_filter( 'wp_privacy_personal_data_erasers', function ( $l ) {
 		'callback'             => function ( $mail ) {
 			$u = get_user_by( 'email', $mail );
 			if ( $u ) {
-				foreach ( array( COPRO_APPARTEMENT, 'copro_message', 'copro_derniere_connexion' ) as $k ) {
+				foreach ( array( COPRO_APPARTEMENT, 'copro_message', 'copro_derniere_connexion', COPRO_ADRESSE ) as $k ) {
 					delete_user_meta( $u->ID, $k );
 				}
 				copro_retirer_profil( $u->ID );
