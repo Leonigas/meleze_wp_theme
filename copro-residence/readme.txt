@@ -18,6 +18,7 @@ Le site clés en main d'une résidence : accès réservé, documents protégés,
 * « Qui peut lire ? » se choisit dans l'éditeur de chaque page ou article : tout le monde, les copropriétaires, ou le conseil seulement. Les fichiers joints suivent ce choix.
 * Pour donner accès aux contenus du conseil : Résidence en ligne > Copropriétaires > Mettre au conseil.
 * Les dates et les sondages s'ajoutent dans le menu Résidence en ligne. Les signalements se suivent sur le site, page Signalements.
+* Le calendrier montre un mois à la fois, avec les dates sur leurs jours. Une date de plusieurs jours y forme une barre.
 * Les contrats et les décisions se remplissent sur le site, pages Contrats et Décisions. Seul le conseil les voit. Le rappel d'un contrat part une fois par échéance, au conseil, aux gestionnaires et à l'e-mail de contact.
 * Affiche d'accès : Résidence en ligne > Affiche d'accès crée une feuille A4 à imprimer, avec un QR code et le code de résidence. Le code aide à vérifier une demande, il n'ouvre jamais l'accès.
 * Une réponse à un signalement peut indiquer le prestataire et la date prévue. Tous les copropriétaires les voient.
