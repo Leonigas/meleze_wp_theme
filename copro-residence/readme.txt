@@ -3,7 +3,7 @@ Requires at least: 6.6
 Requires PHP: 8.0
 License: GPLv2 or later
 
-Le site clés en main d'une résidence : accès réservé, documents protégés, demandes d'accès, e-mail à chaque nouvel article, calendrier, signalements, sondages, contact et assistant d'installation.
+Le site clés en main d'une résidence : accès réservé, documents protégés, demandes d'accès, e-mail à chaque nouvel article, calendrier, signalements, sondages, contrats et décisions du conseil, contact et assistant d'installation.
 
 == Installation ==
 1. Extensions > Ajouter > Téléverser, puis Activer.
@@ -18,9 +18,13 @@ Le site clés en main d'une résidence : accès réservé, documents protégés,
 * « Qui peut lire ? » se choisit dans l'éditeur de chaque page ou article : tout le monde, les copropriétaires, ou le conseil seulement. Les fichiers joints suivent ce choix.
 * Pour donner accès aux contenus du conseil : Résidence en ligne > Copropriétaires > Mettre au conseil.
 * Les dates et les sondages s'ajoutent dans le menu Résidence en ligne. Les signalements se suivent sur le site, page Signalements.
-* Après une mise à jour depuis la version 1.5, relancer l'assistant pour créer les pages Calendrier, Signalements et Sondages.
+* Les contrats et les décisions se remplissent sur le site, pages Contrats et Décisions. Seul le conseil les voit. Le rappel d'un contrat part une fois par échéance, au conseil, aux gestionnaires et à l'e-mail de contact.
+* Affiche d'accès : Résidence en ligne > Affiche d'accès crée une feuille A4 à imprimer, avec un QR code et le code de résidence. Le code aide à vérifier une demande, il n'ouvre jamais l'accès.
+* Une réponse à un signalement peut indiquer le prestataire et la date prévue. Tous les copropriétaires les voient.
+* Après une mise à jour depuis la version 1.7 ou avant, relancer l'assistant pour créer les pages qui manquent, dont Contrats et Décisions.
 * Un appartement s'écrit en chiffres, ou en chiffres et lettres : 68, E68, C106. Une saisie plus ancienne reste telle quelle tant qu'elle n'est pas modifiée.
 * Pour une démonstration : relancer l'assistant et cocher le contenu, les images et les coordonnées d'exemple. « Retirer le contenu d'exemple », dans l'état du site, remet vos images et vos coordonnées.
 
 == Crédits ==
+* QR code : qrcode-generator 2.0.4, Kazuhiko Arase, licence MIT (assets/qrcode.js).
 * Photos d'exemple : licence CC0, sources dans exemples/CREDITS.txt. Logos d'exemple : créés pour ce projet.

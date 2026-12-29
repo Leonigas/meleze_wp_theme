@@ -33,12 +33,17 @@ function copro_valeur( $cle, $quoi ) {
 	return '' !== $v ? esc_html( $v ) : '[à compléter : ' . $quoi . ']';
 }
 
+/** Services dont la page n'est lisible que par le conseil. */
+const COPRO_SERVICES_CONSEIL = array( 'contrats', 'decisions' );
+
 /** Services au choix : titre de la page, phrase de l'accueil, mot du lien, intitulé dans l'assistant. */
 function copro_services() {
 	return array(
 		'calendrier'   => array( 'Calendrier', 'Assemblées, travaux et dates utiles', 'Voir', 'Calendrier : les prochaines dates, aussi sur l\'accueil' ),
 		'signalements' => array( 'Signalements', 'Signaler un problème et suivre sa réparation', 'Voir', 'Signalements : les copropriétaires signalent un problème, le conseil indique où il en est' ),
 		'sondages'     => array( 'Sondages', 'Donner votre avis', 'Voir', 'Sondages : recueillir l\'avis des copropriétaires' ),
+		'contrats'     => array( 'Contrats', 'Échéances et préavis, pour le conseil', 'Voir', 'Contrats, réservés au conseil : les échéances, avec un e-mail avant le dernier jour pour résilier' ),
+		'decisions'    => array( 'Décisions', 'Le registre du conseil', 'Voir', 'Registre des décisions, réservé au conseil' ),
 	);
 }
 
@@ -83,6 +88,7 @@ function copro_texte_confidentialite() {
 		. ( copro_reglage( 'avis' ) ? copro_bloc( '<strong>Les nouvelles du site :</strong> vous recevez un e-mail à chaque nouvel article ou sondage. Vous pouvez l\'arrêter à tout moment, par le lien en bas de l\'e-mail ou depuis « Mon compte ». Base légale : l\'intérêt légitime de l\'éditeur à informer les copropriétaires.' ) : '' )
 		. ( copro_reglage( 'signalements' ) ? copro_bloc( '<strong>Vos signalements :</strong> le texte et la photo sont visibles par les membres connectés. Votre nom n\'est visible que par le conseil et les personnes qui gèrent le site. Il est retiré ' . COPRO_SIGNALEMENT_MOIS . ' mois après la résolution. Base légale : l\'intérêt légitime de l\'éditeur à suivre l\'entretien de la résidence.' ) : '' )
 		. ( copro_reglage( 'sondages' ) ? copro_bloc( '<strong>Vos réponses aux sondages :</strong> le site affiche seulement les totaux. Il garde le lien entre votre compte et votre réponse pour éviter les doubles votes et vous permettre de la changer. Ce lien est supprimé avec votre compte. Base légale : l\'intérêt légitime de l\'éditeur à recueillir l\'avis des copropriétaires.' ) : '' )
+		. ( copro_reglage( 'contrats' ) || copro_reglage( 'decisions' ) ? copro_bloc( '<strong>Le suivi du conseil :</strong> ses contrats et son registre des décisions peuvent citer le nom d\'un prestataire ou d\'une personne chargée d\'un dossier. Seuls le conseil et les personnes qui gèrent le site les lisent. Ces fiches sont gardées tant qu\'elles servent à la gestion de la résidence. Base légale : l\'intérêt légitime de l\'éditeur à garder la mémoire des décisions et des contrats.' ) : '' )
 		. copro_bloc( '<strong>Vos commentaires,</strong> si vous en publiez : ils sont ' . ( $prive ? 'visibles par les membres connectés' : 'visibles sur le site' ) . ', avec votre nom.' )
 		. copro_bloc( 'Qui y a accès ?', true )
 		. copro_bloc( 'Les personnes qui gèrent le site et l\'hébergeur, ainsi que le prestataire chargé de la maintenance pour les besoins techniques. Vos données ne sont ni vendues ni utilisées pour de la publicité.' )

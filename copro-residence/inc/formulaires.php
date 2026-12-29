@@ -75,6 +75,10 @@ add_action( 'template_redirect', function () {
 		copro_traiter_suivi();
 	} elseif ( 'vote' === $form && copro_est_membre() ) {
 		copro_traiter_vote();
+	} elseif ( 'contrat' === $form && copro_est_conseil() ) {
+		copro_traiter_contrat();
+	} elseif ( 'decision' === $form && copro_est_conseil() ) {
+		copro_traiter_decision();
 	}
 }, 1 );
 
@@ -110,6 +114,7 @@ add_shortcode( 'copro_demande', function () {
 		. '<div class="duo">' . copro_champ( 'prenom', 'Prénom', array( 'auto' => 'given-name', 'max' => 50 ) ) . copro_champ( 'nom', 'Nom', array( 'auto' => 'family-name', 'max' => 50 ) ) . '</div>'
 		. copro_champ( 'mail', 'Adresse e-mail', array( 'type' => 'email', 'auto' => 'email', 'max' => 100 ) )
 		. copro_champ( 'appartement', 'Numéro d\'appartement', array( 'aide' => 'Par exemple 68, E68 ou C106. Il nous sert seulement à vérifier que vous êtes copropriétaire.', 'max' => 40 ) )
+		. copro_code_champ()
 		. copro_champ( 'message', 'Message', array( 'type' => 'zone', 'requis' => false, 'max' => 1000 ) )
 		. copro_anti_robot( 'demande' ) . '<button class="btn" type="submit">Envoyer ma demande</button></form></div>';
 } );
@@ -135,6 +140,11 @@ function copro_traiter_demande() {
 		copro_message( 'Trop d\'envois depuis votre connexion. Réessayez dans une heure.' );
 		return;
 	}
+	$code = copro_code_residence() ? copro_code_net( copro_saisie( 'code' ) ) : '';
+	if ( $code && ! copro_code_bon( $code ) ) {
+		copro_message( 'Ce code de résidence n\'est pas le bon. Vérifiez-le sur l\'affiche, ou laissez la case vide.' );
+		return;
+	}
 	// Adresse déjà connue : même réponse à l'écran, pour ne pas révéler qui a un compte.
 	if ( ! email_exists( $mail ) ) {
 		$id = copro_creer_compte( $prenom, $nom, $mail, $appartement, 'copro_attente' );
@@ -143,7 +153,10 @@ function copro_traiter_demande() {
 			return;
 		}
 		update_user_meta( $id, 'copro_message', mb_substr( sanitize_textarea_field( copro_saisie( 'message' ) ), 0, 1000 ) );
-		wp_mail( copro_reglage( 'mail' ), 'Demande d\'accès de ' . $prenom . ' ' . $nom, "$prenom $nom demande un accès au site.\nAppartement : $appartement\n\nPour accepter ou refuser :\n" . admin_url( 'admin.php?page=copro-membres' ) );
+		if ( $code ) {
+			update_user_meta( $id, 'copro_code_donne', '1' );
+		}
+		wp_mail( copro_reglage( 'mail' ), 'Demande d\'accès de ' . $prenom . ' ' . $nom, "$prenom $nom demande un accès au site.\nAppartement : $appartement" . ( $code ? "\nCode de résidence : donné. Il ne suffit pas à prouver que la personne est copropriétaire." : ( copro_code_residence() ? "\nCode de résidence : non donné." : '' ) ) . "\n\nPour accepter ou refuser :\n" . admin_url( 'admin.php?page=copro-membres' ) );
 	}
 	copro_fini( 'demande' );
 }
