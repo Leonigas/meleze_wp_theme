@@ -29,4 +29,4 @@ Les photos, le logo et les textes de la résidence vont dans un thème enfant (`
 
 ## Licence
 
-GPL, version 2 ou ultérieure. Police Archivo : licence SIL Open Font.
+GPL, version 2 ou ultérieure. Police Archivo : licence SIL Open Font. Photos d'exemple : CC0, sources dans `copro-residence/exemples/CREDITS.txt`.

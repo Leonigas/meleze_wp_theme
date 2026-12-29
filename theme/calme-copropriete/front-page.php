@@ -18,10 +18,19 @@ $dernieres = $n ? get_posts( array( 'numberposts' => $n, 'post_status' => apply_
 <section class="encart"><h2><?php echo esc_html( calme( 'ag_titre' ) ); ?></h2><p class="date"><?php echo esc_html( calme( 'ag_date' ) ); ?></p><p><?php echo esc_html( calme( 'ag_lieu' ) ); ?></p><?php if ( calme( 'ag_lien' ) ) : ?><a class="btn" href="<?php echo esc_url( calme( 'ag_lien' ) ); ?>">Voir les informations</a><?php endif; ?></section>
 <?php endif; ?>
 </div>
+<?php
+// Les nouvelles passent avant les rubriques si une extension le demande.
+$dabord = apply_filters( 'calme_nouvelles_dabord', false );
+if ( ! $dabord ) :
+	?>
 <section class="bloc"><h2>Que voulez-vous consulter ?</h2><?php echo calme_rubriques(); ?></section>
+<?php endif; ?>
 <?php do_action( 'calme_accueil' ); // Encarts ajoutés par une extension : prochaines dates, sondages. ?>
 <?php if ( $dernieres ) : ?>
 <section class="bloc"><h2>Dernières publications</h2><ul class="lignes pub"><?php foreach ( $dernieres as $p ) { echo calme_ligne( $p, array( 'rubrique' => true ) ); } ?></ul></section>
+<?php endif; ?>
+<?php if ( $dabord ) : ?>
+<section class="bloc"><h2>Que voulez-vous consulter ?</h2><?php echo calme_rubriques(); ?></section>
 <?php endif; ?>
 <?php echo calme_question(); ?>
 </div>

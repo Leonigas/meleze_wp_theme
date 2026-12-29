@@ -15,8 +15,37 @@ function copro_creer_roles() {
 	get_role( 'administrator' )?->add_cap( 'copro_gerer' );
 }
 
+// Clé d'origine, gardée pour que les sites déjà installés retrouvent les appartements saisis.
+const COPRO_APPARTEMENT = 'copro_lot';
+
+/**
+ * Numéro d'appartement mis en forme : des chiffres, ou des chiffres et des lettres (68, E68, C106, 12bis).
+ * Plusieurs appartements se séparent par une virgule. Renvoie une chaîne vide si la saisie ne convient pas.
+ */
+function copro_appartement( $saisie ) {
+	$bons = array();
+	foreach ( preg_split( '#[,/&+]|\s+et\s+#iu', (string) $saisie ) as $n ) {
+		$n = preg_replace( '#^\s*(?:(?:appartement|appart|appt|apt)s?\b\.?)?\s*(?:n\s*°|numéro\b)?#iu', '', $n );
+		$n = strtoupper( remove_accents( preg_replace( '#[\s.\-]+#u', '', (string) $n ) ) );
+		if ( '' === $n ) {
+			continue;
+		}
+		if ( ! preg_match( '#^(?=.*[0-9])[A-Z0-9]{1,10}$#D', $n ) ) {
+			return '';
+		}
+		$bons[] = $n;
+	}
+	$texte = implode( ', ', array_unique( $bons ) );
+	return strlen( $texte ) > 40 ? '' : $texte;
+}
+
+/** Appartement d'un compte, tel qu'il a été enregistré. */
+function copro_appartement_de( $id ) {
+	return (string) get_user_meta( $id, COPRO_APPARTEMENT, true );
+}
+
 /** Crée un compte. Renvoie son numéro ou une WP_Error. */
-function copro_creer_compte( $prenom, $nom, $mail, $lot, $role ) {
+function copro_creer_compte( $prenom, $nom, $mail, $appartement, $role ) {
 	$base  = sanitize_user( strtolower( remove_accents( $prenom . '.' . $nom ) ), true );
 	$base  = $base && '.' !== $base ? substr( str_replace( ' ', '-', $base ), 0, 50 ) : 'membre';
 	$login = $base;
@@ -33,7 +62,7 @@ function copro_creer_compte( $prenom, $nom, $mail, $lot, $role ) {
 		'role'         => $role,
 	) );
 	if ( ! is_wp_error( $id ) ) {
-		update_user_meta( $id, 'copro_lot', $lot );
+		update_user_meta( $id, COPRO_APPARTEMENT, $appartement );
 	}
 	return $id;
 }

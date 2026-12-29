@@ -70,6 +70,18 @@ function copro_photo_envoyee( $id ) {
 	if ( is_wp_error( $r ) ) {
 		return 'La photo n\'a pas pu être enregistrée.';
 	}
+	// Imagick garde le lieu et l'appareil, contrairement à GD : on les retire, sinon la photo n'est pas gardée.
+	if ( $e instanceof WP_Image_Editor_Imagick ) {
+		try {
+			$i = new Imagick( $r['path'] );
+			$i->stripImage();
+			$i->writeImage( $r['path'] );
+			$i->clear();
+		} catch ( Exception $x ) {
+			wp_delete_file( $r['path'] );
+			return 'La photo n\'a pas pu être enregistrée.';
+		}
+	}
 	wp_insert_attachment( array( 'post_title' => 'Photo d\'un signalement', 'post_mime_type' => 'image/jpeg', 'post_status' => 'inherit', 'post_author' => 0 ), $r['path'], $id );
 	return '';
 }

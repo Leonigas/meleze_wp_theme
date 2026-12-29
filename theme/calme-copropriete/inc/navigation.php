@@ -33,6 +33,10 @@ function calme_menu() {
 	$pris = $lieu ? wp_get_nav_menu_items( $lieu ) : false;
 	if ( $pris ) {
 		foreach ( $pris as $e ) {
+			// Rubrique encore vide : cachée si l'extension le demande, elle revient avec son premier article.
+			if ( 'category' === $e->object && apply_filters( 'calme_cacher_vides', false ) && ! calme_rubrique_remplie( (int) $e->object_id ) ) {
+				continue;
+			}
 			$menu[] = array( $e->title, $e->url, trim( $e->description ), $e->attr_title ? $e->attr_title : 'Voir' );
 		}
 	} else {
@@ -52,6 +56,12 @@ function calme_menu() {
 		}
 	}
 	return $menu;
+}
+
+/** Le compte de WordPress ne dépend pas de la personne qui lit ; les contenus réservés ne comptent que pour ceux qui y ont droit. */
+function calme_rubrique_remplie( $cat ) {
+	$terme = get_term( $cat, 'category' );
+	return $terme instanceof WP_Term && $terme->count > 0 || (bool) get_posts( array( 'category' => $cat, 'numberposts' => 1, 'fields' => 'ids', 'post_status' => apply_filters( 'calme_statuts', 'publish' ) ) );
 }
 
 function calme_chemin( $url ) {
@@ -97,7 +107,11 @@ function calme_nav( $classe = '' ) {
 		$ici = $actif && calme_chemin( $e[1] ) === $actif;
 		$o  .= '<a href="' . esc_url( $e[1] ) . '"' . ( $ici ? ' aria-current="page"' : '' ) . '>' . esc_html( $e[0] ) . '</a>';
 	}
-	return $o . '</nav>';
+	if ( 'large' !== $classe || ! apply_filters( 'calme_menu_une_ligne', false ) ) {
+		return $o . '</nav>';
+	}
+	// Menu sur une ligne : ce qui dépasse passe dans « Plus ». Sans JavaScript, le menu revient à la ligne.
+	return $o . '<details class="plus" hidden><summary>Plus</summary><div></div></details></nav><script>' . file_get_contents( get_template_directory() . '/assets/menu.js' ) . '</script>';
 }
 
 function calme_recherche( $id, $indice = 'Un mot à chercher', $valeur = '' ) {

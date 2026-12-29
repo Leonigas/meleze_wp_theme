@@ -108,7 +108,7 @@ add_shortcode( 'copro_demande', function () {
 	return '<p>L\'accès est réservé aux copropriétaires. Votre demande est vérifiée avant l\'ouverture du compte.</p><div class="carte copro-form">' . copro_message() . '<form class="pile" method="post" action="">'
 		. '<div class="duo">' . copro_champ( 'prenom', 'Prénom', array( 'auto' => 'given-name', 'max' => 50 ) ) . copro_champ( 'nom', 'Nom', array( 'auto' => 'family-name', 'max' => 50 ) ) . '</div>'
 		. copro_champ( 'mail', 'Adresse e-mail', array( 'type' => 'email', 'auto' => 'email', 'max' => 100 ) )
-		. copro_champ( 'lot', 'Numéro de lot ou d\'appartement', array( 'aide' => 'Il nous sert seulement à vérifier que vous êtes copropriétaire.', 'max' => 40 ) )
+		. copro_champ( 'appartement', 'Numéro d\'appartement', array( 'aide' => 'Par exemple 68, E68 ou C106. Il nous sert seulement à vérifier que vous êtes copropriétaire.', 'max' => 40 ) )
 		. copro_champ( 'message', 'Message', array( 'type' => 'zone', 'requis' => false, 'max' => 1000 ) )
 		. copro_anti_robot( 'demande' ) . '<button class="btn" type="submit">Envoyer ma demande</button></form></div>';
 } );
@@ -117,13 +117,17 @@ function copro_traiter_demande() {
 	$prenom = sanitize_text_field( copro_saisie( 'prenom' ) );
 	$nom    = sanitize_text_field( copro_saisie( 'nom' ) );
 	$mail   = sanitize_email( copro_saisie( 'mail' ) );
-	$lot    = sanitize_text_field( copro_saisie( 'lot' ) );
+	$appartement = copro_appartement( sanitize_text_field( copro_saisie( 'appartement' ) ) );
 	if ( copro_robot( 'demande' ) ) {
 		copro_message( 'L\'envoi n\'a pas été accepté. Attendez quelques secondes, puis renvoyez le formulaire.' );
 		return;
 	}
-	if ( ! $prenom || ! $nom || ! $lot || ! is_email( $mail ) || mb_strlen( $prenom . $nom ) > 100 || mb_strlen( $lot ) > 40 ) {
-		copro_message( 'Vérifiez votre nom, votre adresse e-mail et votre numéro de lot.' );
+	if ( ! $prenom || ! $nom || ! is_email( $mail ) || mb_strlen( $prenom . $nom ) > 100 ) {
+		copro_message( 'Vérifiez votre nom et votre adresse e-mail.' );
+		return;
+	}
+	if ( ! $appartement ) {
+		copro_message( 'Vérifiez votre numéro d\'appartement : des chiffres, ou des chiffres et des lettres. Par exemple 68, E68 ou C106.' );
 		return;
 	}
 	if ( copro_trop_envois() ) {
@@ -132,13 +136,13 @@ function copro_traiter_demande() {
 	}
 	// Adresse déjà connue : même réponse à l'écran, pour ne pas révéler qui a un compte.
 	if ( ! email_exists( $mail ) ) {
-		$id = copro_creer_compte( $prenom, $nom, $mail, $lot, 'copro_attente' );
+		$id = copro_creer_compte( $prenom, $nom, $mail, $appartement, 'copro_attente' );
 		if ( is_wp_error( $id ) ) {
 			copro_message( 'Votre demande n\'a pas pu être enregistrée. Écrivez-nous depuis la page Contact.' );
 			return;
 		}
 		update_user_meta( $id, 'copro_message', mb_substr( sanitize_textarea_field( copro_saisie( 'message' ) ), 0, 1000 ) );
-		wp_mail( copro_reglage( 'mail' ), 'Demande d\'accès de ' . $prenom . ' ' . $nom, "$prenom $nom demande un accès au site.\nLot : $lot\n\nPour accepter ou refuser :\n" . admin_url( 'admin.php?page=copro-membres' ) );
+		wp_mail( copro_reglage( 'mail' ), 'Demande d\'accès de ' . $prenom . ' ' . $nom, "$prenom $nom demande un accès au site.\nAppartement : $appartement\n\nPour accepter ou refuser :\n" . admin_url( 'admin.php?page=copro-membres' ) );
 	}
 	copro_fini( 'demande' );
 }
@@ -165,7 +169,7 @@ function copro_traiter_contact() {
 	if ( copro_robot( 'contact' ) ) {
 		copro_message( 'L\'envoi n\'a pas été accepté. Attendez quelques secondes, puis renvoyez le formulaire.' );
 	} elseif ( ! $nom || ! is_email( $mail ) || ! $objet || ! $texte ) {
-		copro_message( 'Vérifiez votre nom, votre adresse e-mail, l\'objet et le message.' );
+		copro_message( 'Vérifiez votre nom et votre adresse e-mail, l\'objet et le message.' );
 	} elseif ( copro_trop_envois() ) {
 		copro_message( 'Trop d\'envois depuis votre connexion. Réessayez dans une heure.' );
 	} elseif ( ! wp_mail( copro_reglage( 'mail' ), '[' . wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ) . '] ' . $objet, "De : $nom ($mail)\n\n$texte", array( 'Reply-To: ' . $mail ) ) ) {
@@ -191,7 +195,7 @@ add_shortcode( 'copro_compte', function () {
 		. '<p>' . esc_html( $u->display_name . ', ' . $u->user_email ) . '</p>'
 		. '<div class="carte"><h2>Mes informations</h2>' . $debut . '<input type="hidden" name="quoi" value="infos"><div class="duo">'
 		. copro_champ( 'prenom', 'Prénom', array( 'valeur' => $u->first_name, 'max' => 50 ) ) . copro_champ( 'nom', 'Nom', array( 'valeur' => $u->last_name, 'max' => 50 ) ) . '</div>'
-		. copro_champ( 'lot', 'Numéro de lot ou d\'appartement', array( 'valeur' => (string) get_user_meta( $u->ID, 'copro_lot', true ), 'requis' => false, 'max' => 40 ) )
+		. copro_champ( 'appartement', 'Numéro d\'appartement', array( 'aide' => 'Par exemple 68, E68 ou C106. Séparez plusieurs appartements par une virgule.', 'valeur' => copro_appartement_de( $u->ID ), 'requis' => false, 'max' => 40 ) )
 		. ( copro_reglage( 'avis' ) ? '<label class="case"><input type="checkbox" name="avis" value="1" ' . checked( ! copro_avis_refuse( $u->ID ), true, false ) . '>Recevoir un e-mail à chaque nouvel article ou sondage</label>' : '' )
 		. '<p class="aide">Pour changer d\'adresse e-mail, écrivez-nous depuis la page Contact.</p><button class="btn" type="submit">Enregistrer</button></form></div>'
 		. '<div class="carte"><h2>Mot de passe</h2>' . $debut . '<input type="hidden" name="quoi" value="passe">'
@@ -216,8 +220,15 @@ function copro_traiter_compte() {
 			copro_message( 'Indiquez votre prénom et votre nom.' );
 			return;
 		}
+		// Une saisie ancienne, dans un autre format, reste acceptée tant qu'elle n'est pas modifiée.
+		$saisie      = sanitize_text_field( copro_saisie( 'appartement' ) );
+		$appartement = copro_appartement_de( $u->ID ) === $saisie ? $saisie : copro_appartement( $saisie );
+		if ( $saisie && ! $appartement ) {
+			copro_message( 'Vérifiez votre numéro d\'appartement : des chiffres, ou des chiffres et des lettres. Par exemple 68, E68 ou C106.' );
+			return;
+		}
 		wp_update_user( array( 'ID' => $u->ID, 'first_name' => $prenom, 'last_name' => $nom, 'display_name' => "$prenom $nom" ) );
-		update_user_meta( $u->ID, 'copro_lot', mb_substr( sanitize_text_field( copro_saisie( 'lot' ) ), 0, 40 ) );
+		update_user_meta( $u->ID, COPRO_APPARTEMENT, $appartement );
 		if ( copro_reglage( 'avis' ) ) {
 			empty( $_POST['avis'] ) ? update_user_meta( $u->ID, 'copro_sans_avis', '1' ) : delete_user_meta( $u->ID, 'copro_sans_avis' );
 		}
