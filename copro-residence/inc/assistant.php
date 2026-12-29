@@ -85,8 +85,8 @@ function copro_ecran_assistant() {
 		echo '<label style="display:block"><input type="radio" name="identite" value="' . esc_attr( $k ) . '" ' . checked( $identite, $k, false ) . '> ' . esc_html( $t ) . '</label>';
 	}
 	echo '<p class="description">' . ( $theme ? 'Les couleurs et les textes se changent aussi dans Apparence &gt; Personnaliser.' : 'Le thème fourni sera installé et activé.' ) . '</p></td></tr>';
-	foreach ( array( 'photo' => array( 'Grande photo', 'JPEG ou WebP, en largeur, 1600 pixels au moins. Sans photo, l\'accueil montre un dessin.' ), 'logo' => array( 'Logo', 'Image carrée. Sans logo, une petite maison s\'affiche.' ) ) as $k => $t ) {
-		echo '<tr><th><label for="c-' . esc_attr( $k ) . '">' . esc_html( $t[0] ) . '</label></th><td><input type="file" id="c-' . esc_attr( $k ) . '" name="' . esc_attr( $k ) . '" accept="image/jpeg,image/png,image/webp"><p class="description">' . ( get_theme_mod( $k ) ? 'Déjà en place. Choisissez un fichier pour la remplacer. ' : '' ) . esc_html( $t[1] ) . '</p></td></tr>';
+	foreach ( array( 'photo' => array( 'Grande photo', 'JPEG ou WebP, en largeur, 1600 pixels au moins. Sans photo, l\'accueil montre un dessin.' ), 'photo_connexion' => array( 'Photo de la page de connexion', 'Facultative. Sans elle, la grande photo sert aussi à la connexion.' ), 'logo' => array( 'Logo', 'Image carrée. Sans logo, une petite maison s\'affiche.' ) ) as $k => $t ) {
+		echo '<tr><th><label for="c-' . esc_attr( $k ) . '">' . esc_html( $t[0] ) . '</label></th><td><input type="file" id="c-' . esc_attr( $k ) . '" name="' . esc_attr( $k ) . '" accept="image/jpeg,image/png,image/webp"><p class="description">' . ( get_theme_mod( $k ) ? 'Image déjà en place. Choisissez un fichier pour la remplacer. ' : '' ) . esc_html( $t[1] ) . '</p></td></tr>';
 	}
 	echo '</table>';
 	echo '<h2>3. Mentions légales</h2><p>Un champ vide reste marqué « à compléter » dans les pages légales.</p><table class="form-table">';
@@ -108,7 +108,9 @@ function copro_ecran_assistant() {
 			return array( $s, $c[3], $r[ $s ] );
 		}, array_keys( copro_services() ), copro_services() ),
 		array( 'extensions', 'Installer les extensions conseillées (sauvegardes, envoi des e-mails, double authentification)', ! $fait ),
-		array( 'exemples', 'Ajouter un contenu d\'exemple (à retirer ensuite en un clic)', ! $fait ),
+		array( 'exemples', copro_a_des_exemples() ? 'Remplacer le contenu d\'exemple par celui de cette version (articles, dates, sondage), même modifié' : 'Ajouter un contenu d\'exemple : articles, dates, sondage (à retirer ensuite en un clic)', ! $fait ),
+		array( 'visuels', $fait ? 'Mettre les photos et le logo d\'exemple à la place des vôtres, qui reviendront quand vous retirerez les exemples' : 'Mettre des photos et un logo d\'exemple, en attendant les vôtres', ! $fait ),
+		array( 'demo', 'Montrer des coordonnées d\'exemple, pour une démonstration : lieu, adresse, téléphone et e-mail fictifs. Les vôtres restent enregistrées et reçoivent les messages.', $r['demo'] ),
 	) as $c ) {
 		echo '<label style="display:block;margin:6px 0"><input type="checkbox" name="' . esc_attr( $c[0] ) . '" value="1" ' . checked( (bool) $c[2], true, false ) . '> ' . esc_html( $c[1] ) . '</label>';
 	}
@@ -142,6 +144,7 @@ add_action( 'admin_post_copro_installer', function () {
 		'rubriques'     => array_intersect( array_keys( copro_rubriques() ), (array) ( $p['rubriques'] ?? array() ) ),
 		'cache_moteurs' => ! empty( $p['cache_moteurs'] ),
 		'exemples'      => ! empty( $p['exemples'] ),
+		'visuels'       => ! empty( $p['visuels'] ),
 		'extensions'    => ! empty( $p['extensions'] ),
 		'reglages'      => array(
 			'type'        => 'conseil' === $t( 'type' ) ? 'conseil' : 'association',
@@ -154,6 +157,7 @@ add_action( 'admin_post_copro_installer', function () {
 			'hebergeur'   => $t( 'hebergeur' ),
 			'prive'       => empty( $p['prive'] ) ? 0 : 1,
 			'avis'        => empty( $p['avis'] ) ? 0 : 1,
+			'demo'        => empty( $p['demo'] ) ? 0 : 1,
 		) + array_map( function ( $s ) use ( $p ) {
 			return empty( $p[ $s ] ) ? 0 : 1;
 		}, array_combine( array_keys( copro_services() ), array_keys( copro_services() ) ) ),
@@ -170,7 +174,7 @@ function copro_installer( $c ) {
 
 	// Réglages de WordPress.
 	update_option( 'blogname', $c['nom'] );
-	update_option( 'blogdescription', $c['reglages']['lieu'] );
+	update_option( 'blogdescription', copro_coordonnee( 'lieu' ) );
 	update_option( 'blog_public', $c['cache_moteurs'] ? 0 : 1 );
 	update_option( 'users_can_register', 0 );
 	update_option( 'default_role', 'copro_attente' ); // Un compte créé par un autre moyen n'ouvre rien sans validation.
@@ -206,7 +210,7 @@ function copro_installer( $c ) {
 		}
 	}
 	set_theme_mod( 'identite', $c['identite'] );
-	set_theme_mod( 'mail', $c['reglages']['mail'] );
+	set_theme_mod( 'mail', copro_coordonnee( 'mail' ) );
 	set_theme_mod( 'menu_public', $c['reglages']['prive'] ? '0' : '1' );
 	if ( ! get_theme_mod( 'phrase' ) ) {
 		set_theme_mod( 'phrase', 'conseil' === $c['reglages']['type'] ? 'Le site du conseil syndical : comptes rendus, règlements et nouvelles de la résidence.' : 'Le site de l\'association des propriétaires : comptes rendus, règlements et nouvelles de la résidence.' );
@@ -281,6 +285,9 @@ function copro_installer( $c ) {
 	if ( $c['exemples'] ) {
 		copro_creer_exemples();
 	}
+	if ( ! empty( $c['visuels'] ) ) {
+		copro_poser_visuels( $c['identite'] );
+	}
 	if ( ! copro_proteger_dossier() ) {
 		$notes[] = 'Le dossier des fichiers n\'a pas pu être protégé : vérifiez ses droits d\'écriture.';
 	}
@@ -304,19 +311,19 @@ function copro_recevoir_images() {
 	require_once ABSPATH . 'wp-admin/includes/image.php';
 	$notes = array();
 	$types = array( 'jpg|jpeg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp' );
-	foreach ( array( 'photo' => 'La photo', 'logo' => 'Le logo' ) as $k => $nom ) {
+	foreach ( array( 'photo' => 'La photo', 'photo_connexion' => 'La photo de connexion', 'logo' => 'Le logo' ) as $k => $nom ) {
 		if ( UPLOAD_ERR_NO_FILE === ( $_FILES[ $k ]['error'] ?? UPLOAD_ERR_NO_FILE ) ) {
 			continue;
 		}
 		$id = media_handle_upload( $k, 0, array(), array( 'test_form' => false, 'mimes' => $types ) );
 		if ( is_wp_error( $id ) ) {
-			$notes[] = $nom . ' n\'a pas pu être ajouté' . ( 'photo' === $k ? 'e' : '' ) . ' : ' . $id->get_error_message();
+			$notes[] = $nom . ' n\'a pas pu être ajouté' . ( 'logo' === $k ? '' : 'e' ) . ' : ' . $id->get_error_message();
 			continue;
 		}
 		$ancienne = get_theme_mod( $k );
-		$url      = 'photo' === $k ? wp_get_attachment_image_url( $id, '2048x2048' ) : wp_get_attachment_url( $id );
+		$url      = 'logo' !== $k ? wp_get_attachment_image_url( $id, '2048x2048' ) : wp_get_attachment_url( $id );
 		set_theme_mod( $k, $url );
-		if ( 'photo' === $k && ( ! get_theme_mod( 'photo_connexion' ) || get_theme_mod( 'photo_connexion' ) === $ancienne ) ) {
+		if ( 'photo' === $k && ( ! get_theme_mod( 'photo_connexion' ) || get_theme_mod( 'photo_connexion' ) === $ancienne || copro_est_visuel_exemple( get_theme_mod( 'photo_connexion' ) ) ) ) {
 			set_theme_mod( 'photo_connexion', $url );
 		}
 	}
@@ -385,6 +392,7 @@ add_action( 'admin_post_copro_extension', function () {
 function copro_installer_extension( $s ) {
 	$e = copro_extensions()[ $s ];
 	if ( is_plugin_active( $e[2] ) ) {
+		copro_maj_auto_conseillees();
 		return true;
 	}
 	if ( function_exists( 'set_time_limit' ) ) {
@@ -414,6 +422,7 @@ function copro_installer_extension( $s ) {
 		update_option( 'updraft_retain', 4 );
 		update_option( 'updraft_retain_db', 4 );
 	}
+	copro_maj_auto_conseillees();
 	return true;
 }
 

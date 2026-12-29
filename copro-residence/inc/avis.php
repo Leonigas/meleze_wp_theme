@@ -7,7 +7,7 @@ defined( 'ABSPATH' ) || exit;
 
 const COPRO_AVIS_DELAI = 300; // Laisse le temps de corriger ou de dépublier.
 const COPRO_AVIS_TYPES = array( 'post', 'copro_sondage' );
-const COPRO_AVIS_LOT   = 50;  // Par quart d'heure : reste sous les limites habituelles des hébergements mutualisés.
+const COPRO_AVIS_GROUPE   = 50;  // Par quart d'heure : reste sous les limites habituelles des hébergements mutualisés.
 
 function copro_avis_refuse( $user_id ) {
 	return '1' === get_user_meta( $user_id, 'copro_sans_avis', true );
@@ -62,7 +62,7 @@ add_action( 'copro_avis', function ( $post_id ) {
 	if ( function_exists( 'set_time_limit' ) ) {
 		set_time_limit( 300 );
 	}
-	for ( $i = 0; $i < COPRO_AVIS_LOT && $etat['reste']; $i++ ) {
+	for ( $i = 0; $i < COPRO_AVIS_GROUPE && $etat['reste']; $i++ ) {
 		$id = array_shift( $etat['reste'] );
 		update_post_meta( $post_id, '_copro_avis', $etat ); // Noté avant l'envoi : jamais deux fois à la même personne.
 		$u = get_userdata( $id );

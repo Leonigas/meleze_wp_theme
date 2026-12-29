@@ -1,0 +1,12 @@
+Images d'exemple de Résidence en ligne. Toutes peuvent être redistribuées et utilisées dans un cadre commercial.
+
+Photos : licence CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/deed.fr), reprises de thèmes du répertoire WordPress.org dont le fichier readme.txt déclare cette licence. Relevé du 29 décembre 2026.
+accueil.jpg     thème Winterlight Blog, assets/images/bg.jpg (photos pxhere.com, CC0)
+connexion.jpg   thème WENS TrekX, assets/images/seven.jpg, https://pxhere.com/en/photo/816613
+automne.jpg     thème WENS TrekX, assets/images/two.jpg, https://pxhere.com/en/photo/892685
+village.jpg     thème Expose Travel, assets/images/destination-img10.jpg, https://pxhere.com/en/photo/1100831
+telecabine.jpg  thème Adventure Travelling, assets/images/slider-img.png (photos stocksnap.io, CC0)
+ski.jpg         thème Trekking Blocks, images/act-4.jpg (photos pxhere.com, CC0)
+facade.jpg      thème Home Renovation Agency, assets/images/about-img.png (photos pxhere.com, CC0) ; visages, marques et numéro de téléphone masqués
+
+Logos (logo-foret.png, logo-azur.png) : dessins créés pour ce projet, même licence que l'extension.

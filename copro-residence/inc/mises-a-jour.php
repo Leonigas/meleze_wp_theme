@@ -7,6 +7,8 @@
  */
 defined( 'ABSPATH' ) || exit;
 
+const COPRO_CONSEILLEES = array( 'updraftplus/updraftplus.php', 'fluent-smtp/fluent-smtp.php', 'two-factor/two-factor.php' );
+
 // Lieu de publication. Un site peut en changer avec define( 'COPRO_MAJ_URL', '...' ) dans wp-config.php ; la signature reste exigée.
 defined( 'COPRO_MAJ_URL' ) || define( 'COPRO_MAJ_URL', 'https://github.com/Leonigas/meleze_wp_theme/releases/latest/download/version.json' );
 
@@ -113,11 +115,37 @@ add_action( 'init', function () {
 		update_site_option( 'auto_update_plugins', array_values( array_unique( array_merge( $auto, array( COPRO_MAJ_FICHIER ) ) ) ) );
 		update_option( 'copro_maj_auto', 1 );
 	}
+	copro_maj_auto_conseillees();
 	if ( copro_maj_theme() ) {
+		copro_maj_textes();
 		update_option( 'copro_version', COPRO_VERSION );
 		delete_transient( 'copro_maj_encours' );
 	} // Sinon : nouvel essai dans cinq minutes.
 }, 50 );
+
+/** Extensions conseillées : mises à jour automatiques activées une seule fois pour chacune. Un choix fait ensuite dans Extensions est respecté. */
+function copro_maj_auto_conseillees() {
+	$fait = (array) get_option( 'copro_maj_conseillees', array() );
+	$auto = (array) get_site_option( 'auto_update_plugins', array() );
+	foreach ( COPRO_CONSEILLEES as $f ) {
+		if ( ! in_array( $f, $fait, true ) && in_array( $f, (array) get_option( 'active_plugins', array() ), true ) ) {
+			$fait[] = $f;
+			$auto[] = $f;
+		}
+	}
+	update_site_option( 'auto_update_plugins', array_values( array_unique( $auto ) ) );
+	update_option( 'copro_maj_conseillees', $fait, false );
+}
+
+/** 1.7.0 : la politique de confidentialité parle d'appartement. Une page retouchée à la main n'est pas modifiée. */
+function copro_maj_textes() {
+	$p = get_page_by_path( 'politique-de-confidentialite' );
+	if ( ! $p || get_post_meta( $p->ID, '_copro_texte', true ) !== md5( $p->post_content ) || false === strpos( $p->post_content, 'numéro de lot' ) ) {
+		return;
+	}
+	wp_update_post( wp_slash( array( 'ID' => $p->ID, 'post_content' => str_replace( 'numéro de lot', 'numéro d\'appartement', $p->post_content ) ) ) );
+	update_post_meta( $p->ID, '_copro_texte', md5( get_post( $p->ID )->post_content ) );
+}
 
 /** Remplace le thème installé par celui de l'extension s'il est plus ancien. Les réglages du thème sont dans la base et restent. */
 function copro_maj_theme() {

@@ -27,3 +27,21 @@
 .copro-form form.pile+form.pile{margin-top:28px;padding-top:22px;border-top:1px solid var(--ligne,#ddd)}
 .calme .bloc.copro-form>p{margin-top:18px}
 .calme .menu.large{gap:0 20px;font-size:18px}
+
+/* Articles : tableaux et citations lisibles, aussi sur téléphone */
+.calme .corps .wp-block-table{margin:24px 0 0;overflow-x:auto}
+.calme .corps .wp-block-table table{border:0;font-size:18px;line-height:1.45}
+.calme .corps .wp-block-table thead,.calme .corps .wp-block-table tfoot{border:0}
+.calme .corps .wp-block-table td,.calme .corps .wp-block-table th{padding:13px 14px;border:0;border-bottom:1px solid var(--ligne);vertical-align:top;overflow-wrap:normal}
+.calme .corps .wp-block-table th{border-bottom:2px solid var(--accent);background:var(--doux);color:var(--encre);font-weight:600}
+.calme .corps .wp-block-table tfoot td{border-top:2px solid var(--accent);border-bottom:0;font-weight:600}
+.calme .corps .wp-block-table .has-text-align-right{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.calme .corps .wp-block-table figcaption{position:sticky;left:0;text-align:left}
+.calme .corps figcaption{margin-top:8px;color:var(--texte2);font-size:17px;text-align:left}
+.calme .corps .wp-block-quote{margin:32px 0 0;padding:20px 24px;border:0;border-left:4px solid var(--repere);border-radius:0 14px 14px 0;background:var(--doux)}
+.calme .corps .wp-block-gallery.wp-block-gallery.has-nested-images figure.wp-block-image{display:block}
+.calme .corps .wp-block-gallery.wp-block-gallery.has-nested-images figure.wp-block-image::before{display:none}
+.calme .corps .wp-block-gallery.wp-block-gallery.has-nested-images figure.wp-block-image img{height:auto!important;aspect-ratio:4/3}
+.calme .corps .wp-block-gallery.wp-block-gallery.has-nested-images figure.wp-block-image figcaption{position:static;margin:8px 0 0;padding:0;background:none;color:var(--texte2);text-align:left;text-shadow:none;max-height:none;font-size:16px;line-height:1.35;overflow:visible}
+@media(max-width:860px){.calme .corps .wp-block-table table{font-size:16px}.calme .corps .wp-block-table td,.calme .corps .wp-block-table th{padding:10px 8px}}
+.calme .corps .wp-block-table th.has-text-align-right{white-space:normal}

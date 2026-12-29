@@ -16,9 +16,9 @@ function copro_ecran_membres() {
 	if ( ! $attente ) {
 		echo '<p>Aucune demande en attente.</p>';
 	} else {
-		echo '<p>Vérifiez que la personne est bien copropriétaire avant d\'accepter. Une demande sans réponse est supprimée après ' . (int) COPRO_ATTENTE_JOURS . ' jours.</p><table class="widefat striped"><thead><tr><th>Nom</th><th>E-mail</th><th>Lot</th><th>Message</th><th>Demande du</th><th></th></tr></thead><tbody>';
+		echo '<p>Vérifiez que la personne est bien copropriétaire avant d\'accepter. Une demande sans réponse est supprimée après ' . (int) COPRO_ATTENTE_JOURS . ' jours.</p><table class="widefat striped"><thead><tr><th>Nom</th><th>E-mail</th><th>Appartement</th><th>Message</th><th>Demande du</th><th></th></tr></thead><tbody>';
 		foreach ( $attente as $u ) {
-			echo '<tr><td><strong>' . esc_html( $u->display_name ) . '</strong></td><td>' . esc_html( $u->user_email ) . '</td><td>' . esc_html( get_user_meta( $u->ID, 'copro_lot', true ) ) . '</td><td>' . nl2br( esc_html( get_user_meta( $u->ID, 'copro_message', true ) ) ) . '</td><td>' . esc_html( get_date_from_gmt( $u->user_registered, 'j F Y' ) ) . '</td><td>'
+			echo '<tr><td><strong>' . esc_html( $u->display_name ) . '</strong></td><td>' . esc_html( $u->user_email ) . '</td><td>' . esc_html( copro_appartement_de( $u->ID ) ) . '</td><td>' . nl2br( esc_html( get_user_meta( $u->ID, 'copro_message', true ) ) ) . '</td><td>' . esc_html( get_date_from_gmt( $u->user_registered, 'j F Y' ) ) . '</td><td>'
 				. copro_bouton( 'copro_membre', 'Accepter', array( 'membre' => $u->ID, 'faire' => 'accepter' ), 'button button-primary' )
 				. copro_bouton( 'copro_membre', 'Refuser', array( 'membre' => $u->ID, 'faire' => 'refuser' ), 'button', 'Refuser et supprimer cette demande ?' ) . '</td></tr>'; // phpcs:ignore
 		}
@@ -26,16 +26,16 @@ function copro_ecran_membres() {
 	}
 	echo '<h2>Ajouter des copropriétaires</h2><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
 	wp_nonce_field( 'copro_ajouter' );
-	echo '<input type="hidden" name="action" value="copro_ajouter"><p>Une personne par ligne : <code>Prénom ; Nom ; e-mail ; lot</code>. Chacune reçoit un e-mail pour choisir son mot de passe. 50 personnes au plus par envoi.</p><textarea name="liste" rows="5" class="large-text code" placeholder="Jeanne ; Martin ; jeanne@exemple.fr ; 12"></textarea><p><button class="button">Ajouter et inviter</button></p></form>';
+	echo '<input type="hidden" name="action" value="copro_ajouter"><p>Une personne par ligne : <code>Prénom ; Nom ; e-mail ; appartement</code>. L\'appartement s\'écrit en chiffres, ou en chiffres et lettres : 68, E68, C106. Chacune reçoit un e-mail pour choisir son mot de passe. 50 personnes au plus par envoi.</p><textarea name="liste" rows="5" class="large-text code" placeholder="Jeanne ; Martin ; jeanne@exemple.fr ; E68"></textarea><p><button class="button">Ajouter et inviter</button></p></form>';
 	echo '<h2>Accès ouverts (' . count( $membres ) . ')</h2>';
 	if ( $membres ) {
-		echo '<p>Un membre du conseil lit aussi les contenus « Le conseil seulement », et répond aux signalements. Il ne modifie pas le site.</p><table class="widefat striped"><thead><tr><th>Nom</th><th>E-mail</th><th>Lot</th><th>Dernière connexion</th><th></th></tr></thead><tbody>';
+		echo '<p>Un membre du conseil lit aussi les contenus « Le conseil seulement », et répond aux signalements. Il ne modifie pas le site.</p><table class="widefat striped"><thead><tr><th>Nom</th><th>E-mail</th><th>Appartement</th><th>Dernière connexion</th><th></th></tr></thead><tbody>';
 		$limite = strtotime( '-' . COPRO_INACTIF_ANS . ' years' );
 		foreach ( $membres as $u ) {
 			$c     = (int) get_user_meta( $u->ID, 'copro_derniere_connexion', true );
 			$vieux = ( $c ? $c : strtotime( $u->user_registered . ' UTC' ) ) < $limite;
 			$conseil = in_array( 'copro_conseil', $u->roles, true );
-			echo '<tr><td>' . esc_html( $u->display_name ) . ( $conseil ? '<br><strong>Conseil</strong>' : '' ) . '</td><td>' . esc_html( $u->user_email ) . '</td><td>' . esc_html( get_user_meta( $u->ID, 'copro_lot', true ) ) . '</td><td>' . esc_html( $c ? wp_date( 'j F Y', $c ) : 'Jamais' ) . ( $vieux ? '<br><strong>Compte à revoir : inutilisé depuis ' . (int) COPRO_INACTIF_ANS . ' ans</strong>' : '' ) . '</td><td>'
+			echo '<tr><td>' . esc_html( $u->display_name ) . ( $conseil ? '<br><strong>Conseil</strong>' : '' ) . '</td><td>' . esc_html( $u->user_email ) . '</td><td>' . esc_html( copro_appartement_de( $u->ID ) ) . '</td><td>' . esc_html( $c ? wp_date( 'j F Y', $c ) : 'Jamais' ) . ( $vieux ? '<br><strong>Compte à revoir : inutilisé depuis ' . (int) COPRO_INACTIF_ANS . ' ans</strong>' : '' ) . '</td><td>'
 				. ( $c ? '' : copro_bouton( 'copro_membre', 'Renvoyer l\'invitation', array( 'membre' => $u->ID, 'faire' => 'inviter' ) ) )
 				. ( $conseil ? copro_bouton( 'copro_membre', 'Retirer du conseil', array( 'membre' => $u->ID, 'faire' => 'quitter' ) ) : copro_bouton( 'copro_membre', 'Mettre au conseil', array( 'membre' => $u->ID, 'faire' => 'conseil' ) ) )
 				. copro_bouton( 'copro_membre', 'Retirer l\'accès', array( 'membre' => $u->ID, 'faire' => 'retirer' ), 'button', 'Supprimer ce compte ? Cette personne ne pourra plus lire le site.' ) . '</td></tr>'; // phpcs:ignore
@@ -102,7 +102,8 @@ add_action( 'admin_post_copro_ajouter', function () {
 	$refus  = array();
 	foreach ( array_values( $lignes ) as $i => $l ) {
 		$c = array_map( 'sanitize_text_field', array_pad( preg_split( '/[;\t]/', $l ), 4, '' ) );
-		if ( $i >= 50 || ! $c[0] || ! $c[1] || ! is_email( $c[2] ) ) {
+		$appartement = copro_appartement( $c[3] );
+		if ( $i >= 50 || ! $c[0] || ! $c[1] || ! is_email( $c[2] ) || ( $c[3] && ! $appartement ) ) {
 			$refus[] = $l;
 			continue;
 		}
@@ -111,7 +112,7 @@ add_action( 'admin_post_copro_ajouter', function () {
 			$refus[] = $l;
 			continue;
 		}
-		$id = $deja ? $deja->ID : copro_creer_compte( $c[0], $c[1], $c[2], $c[3], 'copro_attente' );
+		$id = $deja ? $deja->ID : copro_creer_compte( $c[0], $c[1], $c[2], $appartement, 'copro_attente' );
 		if ( is_wp_error( $id ) ) {
 			$refus[] = $l;
 			continue;
@@ -119,5 +120,5 @@ add_action( 'admin_post_copro_ajouter', function () {
 		$ok++;
 		$mails += copro_valider( $id ) ? 1 : 0;
 	}
-	copro_retour( 'copro-membres', "$ok accès ouverts, $mails e-mails partis." . ( $refus ? ' Lignes non reprises (incomplètes, déjà inscrites ou au-delà de 50) : ' . implode( ' | ', $refus ) : '' ), $refus || $mails < $ok );
+	copro_retour( 'copro-membres', "$ok accès ouverts, $mails e-mails partis." . ( $refus ? ' Lignes non reprises (incomplètes, appartement mal écrit, déjà inscrites ou au-delà de 50) : ' . implode( ' | ', $refus ) : '' ), $refus || $mails < $ok );
 } );

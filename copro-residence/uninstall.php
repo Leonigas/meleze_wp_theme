@@ -2,7 +2,7 @@
 defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 
 // Les pages, les articles, les comptes et leurs rôles restent : ils appartiennent au site.
-foreach ( array( 'copro_reglages', 'copro_version', 'copro_maj_auto', 'copro_maj_etat' ) as $copro_option ) {
+foreach ( array( 'copro_reglages', 'copro_version', 'copro_maj_auto', 'copro_maj_etat', 'copro_maj_conseillees', 'copro_visuels_avant' ) as $copro_option ) {
 	delete_option( $copro_option );
 }
 require_once ABSPATH . 'wp-admin/includes/misc.php';

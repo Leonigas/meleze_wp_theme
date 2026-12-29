@@ -27,7 +27,7 @@ function copro_code( $code ) {
 
 /** Valeur d'un réglage, ou un repère que l'état du site signale. */
 function copro_valeur( $cle, $quoi ) {
-	$v = trim( (string) copro_reglage( $cle ) );
+	$v = trim( (string) copro_coordonnee( $cle ) );
 	return '' !== $v ? esc_html( $v ) : '[à compléter : ' . $quoi . ']';
 }
 
@@ -75,7 +75,7 @@ function copro_texte_confidentialite() {
 		. copro_bloc( 'Qui est responsable ?', true )
 		. copro_bloc( copro_valeur( 'editeur', 'nom de l\'éditeur' ) . ', ' . copro_valeur( 'adresse', 'adresse de l\'éditeur' ) . '. Pour toute question : ' . copro_valeur( 'mail', 'e-mail' ) . '.' )
 		. copro_bloc( 'Quelles données, et pourquoi ?', true )
-		. copro_bloc( '<strong>Votre compte :</strong> nom, adresse e-mail, numéro de lot et date de dernière connexion. Ils servent à vérifier que vous êtes copropriétaire et à vous ouvrir l\'accès. Base légale : l\'intérêt légitime de l\'éditeur à réserver le site aux copropriétaires.' )
+		. copro_bloc( '<strong>Votre compte :</strong> nom, adresse e-mail, numéro d\'appartement et date de dernière connexion. Ils servent à vérifier que vous êtes copropriétaire et à vous ouvrir l\'accès. Base légale : l\'intérêt légitime de l\'éditeur à réserver le site aux copropriétaires.' )
 		. copro_bloc( '<strong>Vos messages :</strong> le formulaire de contact nous envoie un e-mail. Il sert à vous répondre et n\'est pas enregistré sur le site. Base légale : l\'intérêt légitime de l\'éditeur à répondre aux demandes.' )
 		. ( copro_reglage( 'avis' ) ? copro_bloc( '<strong>Les nouvelles du site :</strong> vous recevez un e-mail à chaque nouvel article ou sondage. Vous pouvez l\'arrêter à tout moment, par le lien en bas de l\'e-mail ou depuis « Mon compte ». Base légale : l\'intérêt légitime de l\'éditeur à informer les copropriétaires.' ) : '' )
 		. ( copro_reglage( 'signalements' ) ? copro_bloc( '<strong>Vos signalements :</strong> le texte et la photo sont visibles par les membres connectés. Votre nom n\'est visible que par le conseil et les personnes qui gèrent le site. Il est retiré ' . COPRO_SIGNALEMENT_MOIS . ' mois après la résolution. Base légale : l\'intérêt légitime de l\'éditeur à suivre l\'entretien de la résidence.' ) : '' )
