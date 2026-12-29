@@ -18,7 +18,7 @@ function copro_ecran_membres() {
 	} else {
 		echo '<p>Vérifiez que la personne est bien copropriétaire avant d\'accepter. Une demande sans réponse est supprimée après ' . (int) COPRO_ATTENTE_JOURS . ' jours.</p><table class="widefat striped"><thead><tr><th>Nom</th><th>E-mail</th><th>Appartement</th><th>Message</th><th>Demande du</th><th></th></tr></thead><tbody>';
 		foreach ( $attente as $u ) {
-			echo '<tr><td><strong>' . esc_html( $u->display_name ) . '</strong></td><td>' . esc_html( $u->user_email ) . '</td><td>' . esc_html( copro_appartement_de( $u->ID ) ) . '</td><td>' . nl2br( esc_html( get_user_meta( $u->ID, 'copro_message', true ) ) ) . ( get_user_meta( $u->ID, 'copro_code_donne', true ) ? '<br><em>A donné le code de résidence</em>' : '' ) . '</td><td>' . esc_html( get_date_from_gmt( $u->user_registered, 'j F Y' ) ) . '</td><td>'
+			echo '<tr><td><strong>' . esc_html( $u->display_name ) . '</strong></td><td>' . esc_html( $u->user_email ) . '</td><td>' . esc_html( copro_appartement_de( $u->ID ) ) . '</td><td>' . nl2br( esc_html( get_user_meta( $u->ID, 'copro_message', true ) ) ) . ( get_user_meta( $u->ID, 'copro_code_donne', true ) ? '<br><em>A donné le code de résidence</em>' : '' ) . '</td><td>' . esc_html( wp_date( 'j F Y', strtotime( $u->user_registered . ' UTC' ) ) ) . '</td><td>'
 				. copro_bouton( 'copro_membre', 'Accepter', array( 'membre' => $u->ID, 'faire' => 'accepter' ), 'button button-primary' )
 				. copro_bouton( 'copro_membre', 'Refuser', array( 'membre' => $u->ID, 'faire' => 'refuser' ), 'button', 'Refuser et supprimer cette demande ?' ) . '</td></tr>'; // phpcs:ignore
 		}

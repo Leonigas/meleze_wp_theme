@@ -357,8 +357,21 @@ function copro_creer_menu( $rubriques, $pages ) {
 	$deja = array_map( function ( $e ) {
 		return $e->type . '-' . $e->object_id;
 	}, (array) wp_get_nav_menu_items( $id ) );
-	$ajouter = function ( $type, $objet, $oid, $titre, $desc, $mot ) use ( $id, $deja ) {
-		if ( ! in_array( $type . '-' . $oid, $deja, true ) ) {
+	// Une entrée écrite à la main comme lien personnalisé compte aussi : on compare l'adresse, sans http ou https ni barre finale.
+	$adresse = function ( $url ) {
+		$hote = wp_parse_url( (string) $url, PHP_URL_HOST );
+		return $hote && $hote !== wp_parse_url( home_url(), PHP_URL_HOST ) ? '' : trim( (string) wp_parse_url( (string) $url, PHP_URL_PATH ), '/' );
+	};
+	$liens   = array();
+	foreach ( (array) wp_get_nav_menu_items( $id ) as $e ) {
+		if ( 'custom' === $e->type ) {
+			$liens[] = $adresse( $e->url );
+		}
+	}
+	$liens   = array_filter( $liens );
+	$ajouter = function ( $type, $objet, $oid, $titre, $desc, $mot ) use ( $id, $deja, $adresse, $liens ) {
+		$lien = 'taxonomy' === $type ? get_term_link( (int) $oid, $objet ) : get_permalink( $oid );
+		if ( ! in_array( $type . '-' . $oid, $deja, true ) && ! ( is_string( $lien ) && in_array( $adresse( $lien ), $liens, true ) ) ) {
 			wp_update_nav_menu_item( $id, 0, array( 'menu-item-type' => $type, 'menu-item-object' => $objet, 'menu-item-object-id' => $oid, 'menu-item-title' => $titre, 'menu-item-description' => $desc, 'menu-item-attr-title' => $mot, 'menu-item-status' => 'publish' ) );
 		}
 	};

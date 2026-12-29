@@ -172,7 +172,7 @@ function calme_css_reglages() {
 function calme_motif() {
 	$m = calme( 'motif' );
 	if ( 'melezes' === $m ) {
-		return '<img class="motif" src="' . esc_url( get_template_directory_uri() . '/assets/images/melezes.svg' ) . '" alt="">';
+		return '<img class="motif" src="' . esc_url( get_template_directory_uri() . '/assets/images/arbres.svg' ) . '" alt="">';
 	}
 	if ( 'escalier' === $m ) {
 		return '<svg class="motif" viewBox="0 0 1200 64" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 4 H172 V14 H343 V24 H514 V34 H686 V44 H857 V54 H1028 V62 H1200" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"></path></svg>';
