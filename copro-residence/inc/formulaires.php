@@ -53,8 +53,9 @@ function copro_fini( $quoi, $args = array() ) {
 	exit;
 }
 
+/** Dernier envoi réussi. Vide quand un nouveau formulaire vient d'être envoyé : son erreur ne doit pas être cachée par l'ancien succès. */
 function copro_envoi() {
-	return isset( $_GET['envoi'] ) ? sanitize_key( $_GET['envoi'] ) : '';
+	return isset( $_GET['envoi'] ) && ! copro_message() ? sanitize_key( $_GET['envoi'] ) : '';
 }
 
 add_action( 'template_redirect', function () {
@@ -193,6 +194,7 @@ add_shortcode( 'copro_compte', function () {
 	$debut = '<form class="pile" method="post" action="">' . wp_nonce_field( 'copro_compte', '_wpnonce', true, false ) . '<input type="hidden" name="copro_form" value="compte">';
 	return '<div class="copro-form">' . copro_message()
 		. '<p>' . esc_html( $u->display_name . ', ' . $u->user_email ) . '</p>'
+		. copro_profil_formulaire( $u, $debut )
 		. '<div class="carte"><h2>Mes informations</h2>' . $debut . '<input type="hidden" name="quoi" value="infos"><div class="duo">'
 		. copro_champ( 'prenom', 'Prénom', array( 'valeur' => $u->first_name, 'max' => 50 ) ) . copro_champ( 'nom', 'Nom', array( 'valeur' => $u->last_name, 'max' => 50 ) ) . '</div>'
 		. copro_champ( 'appartement', 'Numéro d\'appartement', array( 'aide' => 'Par exemple 68, E68 ou C106. Séparez plusieurs appartements par une virgule.', 'valeur' => copro_appartement_de( $u->ID ), 'requis' => false, 'max' => 40 ) )
@@ -233,6 +235,8 @@ function copro_traiter_compte() {
 			empty( $_POST['avis'] ) ? update_user_meta( $u->ID, 'copro_sans_avis', '1' ) : delete_user_meta( $u->ID, 'copro_sans_avis' );
 		}
 		copro_fini( 'compte' );
+	} elseif ( 'profil' === $quoi ) {
+		copro_traiter_profil( $u );
 	} elseif ( 'passe' === $quoi ) {
 		// WordPress compare les mots de passe avec leurs barres obliques ajoutées.
 		$actuel  = (string) ( $_POST['actuel'] ?? '' );

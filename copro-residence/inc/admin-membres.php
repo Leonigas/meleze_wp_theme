@@ -35,7 +35,7 @@ function copro_ecran_membres() {
 			$c     = (int) get_user_meta( $u->ID, 'copro_derniere_connexion', true );
 			$vieux = ( $c ? $c : strtotime( $u->user_registered . ' UTC' ) ) < $limite;
 			$conseil = in_array( 'copro_conseil', $u->roles, true );
-			echo '<tr><td>' . esc_html( $u->display_name ) . ( $conseil ? '<br><strong>Conseil</strong>' : '' ) . '</td><td>' . esc_html( $u->user_email ) . '</td><td>' . esc_html( copro_appartement_de( $u->ID ) ) . '</td><td>' . esc_html( $c ? wp_date( 'j F Y', $c ) : 'Jamais' ) . ( $vieux ? '<br><strong>Compte à revoir : inutilisé depuis ' . (int) COPRO_INACTIF_ANS . ' ans</strong>' : '' ) . '</td><td>'
+			echo '<tr><td><span style="display:flex;align-items:center;gap:10px">' . copro_portrait( $u->ID, 40 ) . '<span>' . esc_html( $u->display_name ) . ( $conseil ? '<br><strong>Conseil</strong>' : '' ) . '</span></span></td><td>' . esc_html( $u->user_email ) . '</td><td>' . esc_html( copro_appartement_de( $u->ID ) ) . '</td><td>' . esc_html( $c ? wp_date( 'j F Y', $c ) : 'Jamais' ) . ( $vieux ? '<br><strong>Compte à revoir : inutilisé depuis ' . (int) COPRO_INACTIF_ANS . ' ans</strong>' : '' ) . '</td><td>'
 				. ( $c ? '' : copro_bouton( 'copro_membre', 'Renvoyer l\'invitation', array( 'membre' => $u->ID, 'faire' => 'inviter' ) ) )
 				. ( $conseil ? copro_bouton( 'copro_membre', 'Retirer du conseil', array( 'membre' => $u->ID, 'faire' => 'quitter' ) ) : copro_bouton( 'copro_membre', 'Mettre au conseil', array( 'membre' => $u->ID, 'faire' => 'conseil' ) ) )
 				. copro_bouton( 'copro_membre', 'Retirer l\'accès', array( 'membre' => $u->ID, 'faire' => 'retirer' ), 'button', 'Supprimer ce compte ? Cette personne ne pourra plus lire le site.' ) . '</td></tr>'; // phpcs:ignore

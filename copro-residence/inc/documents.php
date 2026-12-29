@@ -126,6 +126,9 @@ function copro_envoyer_fichier( $demande ) {
 		$type   = false; // Même réponse à un membre que pour un fichier qui n'existe pas.
 		$public = copro_est_membre();
 	}
+	if ( $trouve && 0 === strpos( $relatif, COPRO_DOSSIER_PROFILS . '/' ) ) {
+		$public = copro_profil_visible( $relatif );
+	}
 	nocache_headers();
 	header( 'X-Robots-Tag: noindex, nofollow' );
 	if ( ! $public ) {
