@@ -203,16 +203,25 @@ add_shortcode( 'copro_compte', function () {
 		copro_message( 'Vos changements sont enregistrés.', true );
 	} elseif ( 'donnees' === copro_envoi() ) {
 		copro_message( 'Un e-mail de confirmation vous est envoyé. Cliquez sur son lien pour que votre demande soit traitée.', true );
+	} elseif ( 'adresse' === copro_envoi() ) {
+		copro_message( 'Un e-mail de confirmation est envoyé à votre nouvelle adresse. Ouvrez son lien pour terminer le changement.', true );
+	} elseif ( 'adresse-faite' === copro_envoi() ) {
+		copro_message( 'Votre adresse e-mail est changée. Utilisez la nouvelle pour vous connecter.', true );
+	} elseif ( 'adresse-autre' === copro_envoi() ) {
+		copro_message( 'Ce lien concerne un autre compte. Déconnectez-vous, puis ouvrez-le de nouveau.' );
+	} elseif ( 'adresse-lien' === copro_envoi() ) {
+		copro_message( 'Ce lien n\'est plus valable. Votre adresse actuelle est indiquée ci-dessous : si ce n\'est pas la bonne, recommencez le changement.' );
 	}
 	$debut = '<form class="pile" method="post" action="">' . wp_nonce_field( 'copro_compte', '_wpnonce', true, false ) . '<input type="hidden" name="copro_form" value="compte">';
 	return '<div class="copro-form">' . copro_message()
-		. '<p>' . esc_html( $u->display_name . ', ' . $u->user_email ) . '</p>'
+		. '<p>' . esc_html( $u->display_name . ', ' . $u->user_email ) . ( get_option( 'copro_reprise' ) ? '<br>Identifiant : ' . esc_html( $u->user_login ) . '. Il sert aussi à vous connecter, et ne change pas.' : '' ) . '</p>'
 		. copro_profil_formulaire( $u, $debut )
 		. '<div class="carte"><h2>Mes informations</h2>' . $debut . '<input type="hidden" name="quoi" value="infos"><div class="duo">'
 		. copro_champ( 'prenom', 'Prénom', array( 'valeur' => $u->first_name, 'max' => 50 ) ) . copro_champ( 'nom', 'Nom', array( 'valeur' => $u->last_name, 'max' => 50 ) ) . '</div>'
 		. copro_champ( 'appartement', 'Numéro d\'appartement', array( 'aide' => 'Par exemple 01, A01 ou C101. Séparez plusieurs appartements par une virgule.', 'valeur' => copro_appartement_de( $u->ID ), 'requis' => false, 'max' => 40 ) )
 		. ( copro_reglage( 'avis' ) ? '<label class="case"><input type="checkbox" name="avis" value="1" ' . checked( ! copro_avis_refuse( $u->ID ), true, false ) . '>Recevoir un e-mail à chaque nouvel article ou sondage</label>' : '' )
-		. '<p class="aide">Pour changer d\'adresse e-mail, écrivez-nous depuis la page Contact.</p><button class="btn" type="submit">Enregistrer</button></form></div>'
+		. '<button class="btn" type="submit">Enregistrer</button></form></div>'
+		. copro_adresse_formulaire( $u, $debut )
 		. '<div class="carte"><h2>Mot de passe</h2>' . $debut . '<input type="hidden" name="quoi" value="passe">'
 		. copro_champ( 'actuel', 'Mot de passe actuel', array( 'type' => 'password', 'auto' => 'current-password', 'max' => 4096 ) )
 		. copro_champ( 'nouveau', 'Nouveau mot de passe', array( 'type' => 'password', 'auto' => 'new-password', 'aide' => 'Au moins 12 caractères.', 'max' => 4096 ) )
@@ -250,6 +259,8 @@ function copro_traiter_compte() {
 		copro_fini( 'compte' );
 	} elseif ( 'profil' === $quoi ) {
 		copro_traiter_profil( $u );
+	} elseif ( 'adresse' === $quoi ) {
+		copro_traiter_adresse( $u );
 	} elseif ( 'passe' === $quoi ) {
 		// WordPress compare les mots de passe avec leurs barres obliques ajoutées.
 		$actuel  = (string) ( $_POST['actuel'] ?? '' );
