@@ -179,7 +179,7 @@ add_shortcode( 'copro_calendrier', function () {
 	$avenir  = copro_dates();
 	$passees = copro_dates( true, 30 );
 	$o       = '<div class="copro-form copro-calendrier" id="copro-mois"><div class="copro-mois-tete"><h2>' . esc_html( ucfirst( $nom( $mois ) ) ) . '</h2>'
-		. ( $mois !== $actuel ? '<a class="retour" href="' . $vers( $actuel ) . '">Revenir à ce mois-ci</a>' : '' )
+		. ( $mois !== $actuel ? '<a class="ce-mois" href="' . $vers( $actuel ) . '">Revenir à ce mois-ci</a>' : '' )
 		. '<nav aria-label="Changer de mois">' . $fleche( -1, '←', 'Mois précédent' ) . $fleche( 1, '→', 'Mois suivant' ) . '</nav></div>'
 		. copro_grille( $mois, $dates );
 	if ( $dates ) {
