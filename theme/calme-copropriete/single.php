@@ -4,6 +4,9 @@ get_header();
 while ( have_posts() ) :
 	the_post();
 	$rub = calme_rubrique( get_the_ID() );
+	if ( calme_est_teinte() ) :
+		require get_template_directory() . '/modeles/teinte-article.php';
+	else :
 	?>
 <main id="contenu" class="w"><article class="lecture">
 <?php if ( $rub ) : ?><a class="retour" href="<?php echo esc_url( get_category_link( $rub ) ); ?>"><?php echo calme_chevron( 'gauche' ); ?>Retour à <?php echo esc_html( $rub->name ); ?></a><?php endif; ?>
@@ -18,6 +21,7 @@ if ( calme( 'commentaires' ) && ( comments_open() || get_comments_number() ) ) {
 } else {
 	echo calme_question();
 }
+endif;
 $av = get_previous_post();
 $ap = get_next_post();
 if ( $av || $ap ) :

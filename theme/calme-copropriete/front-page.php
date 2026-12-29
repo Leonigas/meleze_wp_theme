@@ -8,6 +8,11 @@ get_header();
 $ag = calme( 'ag_date' ) && ( ! calme( 'ag_fin' ) || wp_date( 'Y-m-d' ) <= calme( 'ag_fin' ) );
 $n  = (int) calme( 'dernieres' );
 $dernieres = $n ? get_posts( array( 'numberposts' => $n, 'post_status' => apply_filters( 'calme_statuts', 'publish' ), 'suppress_filters' => false ) ) : array();
+if ( calme_est_teinte() ) {
+	require get_template_directory() . '/modeles/teinte-accueil.php';
+	get_footer();
+	return;
+}
 ?>
 <main id="contenu" class="accueil">
 <div class="cadre"><img class="photo" <?php echo calme_photo( 'photo', array( array( '100vw', 240 ), array( '100vw', 460 ) ) ); ?> alt="<?php echo esc_attr( calme( 'photo_alt' ) ); ?>" fetchpriority="high"></div>

@@ -3,6 +3,10 @@ defined( 'ABSPATH' ) || exit;
 if ( ! is_front_page() && calme_motif() ) {
 	echo '<div class="finmotif">' . calme_motif() . '</div>';
 }
+// Allure « La teinte » : toutes les rubriques, avec leur description, en bas de chaque page. L'accueil les montre plus haut.
+if ( calme_est_teinte() && ! is_front_page() && ( is_user_logged_in() || calme( 'menu_public' ) ) ) {
+	echo '<div class="t-bas"><div class="w">' . calme_toutes_rubriques() . '</div></div>';
+}
 ?>
 <footer class="pied"><div class="w"><span>© <?php echo esc_html( wp_date( 'Y' ) . ' ' . calme( 'pied' ) ); ?></span><nav aria-label="Pied de page"><?php
 if ( calme( 'mail' ) ) {

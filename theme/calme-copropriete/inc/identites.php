@@ -77,6 +77,16 @@ function calme_identites() {
 	$communs = array(
 		'cookies'          => 'Ce site n\'utilise aucun cookie publicitaire ni de suivi, seulement ceux nécessaires à son fonctionnement.',
 		'cookies_afficher' => 1,
+		// Allure : « classique » (celle d'origine) ou « teinte » (couleurs tirées de la photo, voir inc/teinte.php).
+		'allure'           => 'classique',
+		'teinte'           => 1,
+		'dessin'           => '',
+		'dessin_auto'      => 0,
+		'signer'           => 0,
+		'mot'              => '',
+		'mot_suite'        => '',
+		'mot_signature'    => '',
+		'photo_legende'    => '',
 	);
 	return array_map( function ( $i ) use ( $communs ) { return $i + $communs; }, $identites );
 }
@@ -94,14 +104,21 @@ function calme_identite() {
 /** Classes de la page : les couleurs de base (forêt ou azur), puis l'identité si elle a son propre nom. */
 function calme_classes() {
 	$i = calme_identite();
-	return implode( ' ', array_unique( array( calme_identites()[ $i ]['style'] ?? $i, $i ) ) );
+	return implode( ' ', array_unique( array( calme_identites()[ $i ]['style'] ?? $i, $i ) ) ) . ( calme_est_teinte() ? ' teinte' : '' );
 }
 
 /** Valeur d'un réglage : celle du Personnaliser, sinon celle de l'identité. */
 function calme( $cle ) {
 	$base = calme_identites()[ calme_identite() ][ $cle ] ?? '';
 	$v    = get_theme_mod( $cle, null );
-	return ( null === $v || '' === $v ) ? $base : $v;
+	if ( null !== $v && '' !== $v ) {
+		return $v;
+	}
+	// Les e-mails et l'affiche prennent aussi la couleur de la photo.
+	if ( in_array( $cle, array( 'accent', 'fond' ), true ) && calme_est_teinte() ) {
+		return calme_gamme_active()[ $cle ];
+	}
+	return $base;
 }
 
 /**
@@ -155,6 +172,9 @@ function calme_teinte( $hex, $part ) {
 
 /** Seules les couleurs changées dans le Personnaliser sont écrites dans la page. */
 function calme_css_reglages() {
+	if ( calme_est_teinte() ) {
+		return 'body{background:' . calme( 'fond' ) . '}'; // Les autres couleurs : inc/teinte.php.
+	}
 	$css    = '';
 	$base   = calme_identites()[ calme_identite() ];
 	$accent = calme( 'accent' );
@@ -170,6 +190,9 @@ function calme_css_reglages() {
 }
 
 function calme_motif() {
+	if ( calme_est_teinte() ) {
+		return '';
+	}
 	$m = calme( 'motif' );
 	if ( 'melezes' === $m ) {
 		return '<img class="motif" src="' . esc_url( get_template_directory_uri() . '/assets/images/arbres.svg' ) . '" alt="">';

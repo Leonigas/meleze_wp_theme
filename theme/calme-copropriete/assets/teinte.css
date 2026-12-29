@@ -1,0 +1,180 @@
+@font-face{font-family:'Schibsted Grotesk';font-weight:400 900;font-display:swap;src:url(fonts/schibsted-grotesk-latin-ext-wght-normal.woff2) format('woff2');unicode-range:U+D,U+20,U+A0,U+100-130,U+132-151,U+154-17E,U+18F,U+192,U+19D,U+1CD-1CE,U+1E6-1E7,U+1EA-1EB,U+1FA-1FF,U+218-21B,U+232-233,U+237,U+259,U+272,U+2BC,U+2C7,U+2DD,U+300-301,U+303-304,U+308,U+323,U+1E80-1E85,U+1E9E,U+1EF2-1EF3,U+1EF8-1EF9,U+2020,U+20A9,U+20B9-20BA,U+20BD,U+20BF,U+2113}
+@font-face{font-family:'Schibsted Grotesk';font-weight:400 900;font-display:swap;src:url(fonts/schibsted-grotesk-latin-wght-normal.woff2) format('woff2');unicode-range:U+D,U+20-7E,U+A0-AC,U+AE-FF,U+131,U+152-153,U+1FA-1FB,U+2BB-2BC,U+2C6,U+2DA,U+2DC,U+300-301,U+303-304,U+308,U+30A,U+323,U+2013-2014,U+2018-201A,U+201C-201E,U+2022,U+2026,U+2032-2033,U+2039-203A,U+2044,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
+
+/* Allure « La teinte » : les couleurs viennent de la photo (inc/teinte.php). Peu de choses, des lignes fines, de la place.
+   Chargée seulement si cette allure est choisie. */
+.calme.teinte{--titre:600;--fort:500;--rayon:3px;font-family:'Schibsted Grotesk',system-ui,sans-serif;font-size:18px;line-height:1.5}
+.calme.teinte .w{max-width:1240px;padding-left:clamp(20px,5vw,64px);padding-right:clamp(20px,5vw,64px)}
+.calme.teinte h1{font-size:clamp(36px,4.6vw,58px);line-height:1.08;letter-spacing:-.025em}
+.calme.teinte h2{font-size:30px;line-height:1.2;letter-spacing:-.01em}
+.calme.teinte h3{font-size:25px;letter-spacing:-.005em}
+.calme.teinte .intro{margin-top:18px;max-width:30em;font-size:20px;text-wrap:balance}
+.calme.teinte .note{font-size:17px}
+.calme.teinte .btn{min-height:50px;padding:6px 22px;border-radius:3px}
+.calme.teinte .cherche .btn{border-radius:3px}
+.calme.teinte input:not([type=checkbox],[type=radio],[type=file],[type=submit]),.calme.teinte select{min-height:50px;border-radius:3px;background:#fff}
+.calme.teinte textarea{border-radius:3px;background:#fff}
+.calme.teinte .t-signe{margin-top:8px;font-weight:600}
+.calme.teinte .corps+.t-signe{margin-top:24px;font-size:20px}
+
+/* En-tête : le nom de la résidence d'abord */
+.calme.teinte .tete{background:none;border:0}
+.calme.teinte .haut{min-height:0;padding-top:18px;padding-bottom:0;gap:0 30px;align-items:center}
+.calme.teinte .marque{font-size:clamp(30px,3.6vw,46px);line-height:1.15;letter-spacing:-.02em;gap:16px}
+.calme.teinte .marque small{margin-top:1px;font-size:17px;letter-spacing:0;font-weight:400}
+.calme.teinte .compte{gap:0 30px}
+.calme.teinte .compte a{text-decoration:none}
+.calme.teinte .compte a:hover,.calme.teinte .t-loupe summary:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
+.calme.teinte .t-loupe{position:relative}
+.calme.teinte .t-loupe summary{display:flex;align-items:center;min-height:48px;cursor:pointer;list-style:none}
+.calme.teinte .t-loupe summary::-webkit-details-marker{display:none}
+.calme.teinte .t-loupe .cherche{position:absolute;z-index:7;top:100%;right:0;padding:14px;background:var(--surface);border:1px solid var(--ligne);border-radius:3px}
+.calme.teinte .t-loupe .cherche input{width:260px}
+.calme.teinte .menu.large{justify-content:flex-start;gap:0 26px;font-size:17px;margin-top:2px}
+.calme.teinte .menu.large a{min-height:48px;font-weight:400}
+.calme.teinte .menu .plus summary{min-height:48px;font-weight:400}
+.calme.teinte .menu .plus>div{border-radius:3px;box-shadow:none}
+
+/* Accueil */
+.calme.teinte .t-photo{margin:0}
+.calme.teinte main>.t-photo{margin-top:8px}
+.calme.teinte main>.t-photo img{display:block;width:100%;height:clamp(220px,40vw,min(520px,50vh));object-fit:cover}
+.calme.teinte .t-photo figcaption{padding-top:10px;font-size:17px;color:var(--texte2)}
+.calme.teinte main.accueil .t-photo h1,.calme.teinte .t-phrase h1{font-weight:500;font-size:clamp(34px,4.4vw,56px);line-height:1.1}
+.calme.teinte .t-mot{display:flex;flex-wrap:wrap;gap:40px 72px;align-items:flex-end;margin-top:56px}
+.calme.teinte .t-phrase{flex:2.2 1 min(480px,100%);min-width:0}
+.calme.teinte .t-ag{flex:1 1 280px;min-width:0}
+.calme.teinte .t-ag h2{text-wrap:balance;font-size:25px;line-height:1.28}
+.calme.teinte .t-ag h2::first-letter{text-transform:uppercase}
+.calme.teinte .t-ag p{margin:8px 0 6px}
+.calme.teinte .t-ag a{display:inline-flex;align-items:center;min-height:44px}
+.calme.teinte .t-cote{display:flex;gap:32px 56px;align-items:flex-start;margin-top:28px}
+.calme.teinte .t-cote>div{flex:1 1 260px;min-width:0}
+.calme.teinte .t-cote .t-photo{flex:0 1 min(760px,var(--photo));min-width:0}
+.calme.teinte .t-cote .t-photo img{display:block;width:100%;height:auto}
+.calme.teinte .t-cote h1{font-size:clamp(32px,3.2vw,42px)}
+.calme.teinte .t-cote .t-ag{margin-top:36px}
+.calme.teinte .t-deux{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(320px,1fr);gap:56px 64px;margin-top:72px}
+.calme.teinte .t-deux.seul{grid-template-columns:minmax(0,1fr)}
+.calme.teinte .t-deux .bloc{margin-top:0}
+.calme.teinte .t-agenda{display:flex;flex-direction:column;gap:20px}
+.calme.teinte .t-agenda .bloc{padding:24px 26px 26px;background:#fff}
+.calme.teinte .t-agenda .copro-quand{color:var(--accent);font-weight:600}
+.calme.teinte .t-agenda .copro-liste b{font-weight:400}
+.calme.teinte .t-agenda .copro-liste.copro-liste li:last-child{padding-bottom:0;border-bottom:0}
+.calme.teinte .t-agenda .copro-etat{margin-top:8px;background:var(--accent);color:#fff}
+.calme.teinte .t-agenda .bloc.copro-form.copro-form.copro-form>h2{margin-top:0;font-weight:600;font-size:25px;margin-bottom:14px}
+.calme.teinte .t-agenda .copro-liste{margin-top:0}
+.calme.teinte .t-agenda .copro-liste.copro-liste li{padding:14px 0}
+.calme.teinte .t-agenda .copro-liste b{font-size:20px;line-height:1.3}
+.calme.teinte .t-agenda .copro-liste a{color:inherit;text-decoration:none}
+
+/* Accueil : trouver une information */
+.calme.teinte .t-ag{padding:26px 30px 30px;background:var(--accent);color:#fff}
+.calme.teinte .t-ag p{margin:0}
+.calme.teinte .t-ag h2{margin:4px 0 6px;font-size:27px;font-weight:600}
+.calme.teinte .t-ag a{color:#fff}
+.calme.teinte .t-ag .btn{min-height:50px;margin-top:18px;border-color:#fff;background:#fff;color:var(--accent)}
+.calme.teinte .t-ag .btn:hover{background:var(--fond);color:var(--accent-fonce)}
+.calme.teinte .t-ag .t-rendu{display:flex;margin-top:10px;font-size:17px}
+.calme.teinte .t-ag :focus-visible{outline-color:#fff}
+.calme.teinte .t-trouver{margin-top:64px}
+.calme.teinte .t-trouver>div{display:flex;flex-wrap:wrap;gap:14px 40px;align-items:center;margin-bottom:26px}
+.calme.teinte .t-trouver h2 label{font:inherit}
+.calme.teinte .t-trouver .t-cherche{flex:1 1 380px;max-width:560px;margin:0}
+
+/* Listes */
+.calme.teinte .lignes,.calme.teinte .lignes>li{border-color:var(--ligne)}
+.calme.teinte .lignes a.l{padding:17px 0;gap:2px 28px;color:var(--encre)}
+.calme.teinte .lignes a.l b{font-size:25px;line-height:1.28;text-wrap:balance}
+.calme.teinte .lignes.pub a.l{grid-template-columns:130px minmax(0,1fr);padding:17px 0}
+.calme.teinte .lignes.pub .aller{display:none}
+.calme.teinte .pub .plus{margin-top:2px;font-size:inherit}
+.calme.teinte .pub .resume{margin-top:2px}
+.calme.teinte .t-entete{display:flex;gap:20px 56px;align-items:flex-end;justify-content:space-between}
+.calme.teinte .t-entete>div{flex:1 1 420px;min-width:0}
+.calme.teinte .dessin{flex:0 1 440px;aspect-ratio:3/2;background:var(--accent);-webkit-mask:var(--dessin) 50%/contain no-repeat;mask:var(--dessin) 50%/contain no-repeat}
+.calme.teinte .t-cherche{max-width:520px;margin-top:24px}
+.calme.teinte .t-cherche label{font-weight:400;margin-bottom:6px}
+.calme.teinte .t-cherche div{display:flex;gap:10px}
+.calme.teinte .t-cherche input{flex:1;min-width:0;margin:0}
+.calme.teinte .t-annee{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px 40px;margin-top:44px}
+.calme.teinte .t-annee h2{padding-top:12px;font-size:38px;font-weight:600;line-height:1.1;letter-spacing:-.02em}
+
+/* Article */
+.calme.teinte main.w{padding-top:40px}
+.calme.teinte article .meta{margin:0}
+.calme.teinte article>h1{margin-top:10px;max-width:16em}
+.calme.teinte .t-article{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(280px,1fr);gap:44px 72px;margin-top:36px}
+.calme.teinte .corps{margin-top:0;max-width:36em;font-size:20px;line-height:1.6}
+.calme.teinte .lecture .corps{max-width:none;margin-top:28px}
+.calme.teinte .corps h2{margin-top:1.4em;font-size:25px;font-weight:600;line-height:1.3}
+.calme.teinte .corps h3{font-size:21px;font-weight:600}
+.calme.teinte .docs{margin-top:0}
+.calme.teinte .docs h2{margin-bottom:14px;font-size:20px;font-weight:600;line-height:1.3}
+.calme.teinte aside .doc{gap:0 22px;padding:14px 0;border:0;border-top:1px solid var(--ligne)}
+.calme.teinte aside .doc:last-child{border-bottom:1px solid var(--ligne)}
+.calme.teinte aside .doc>span{flex:1 1 100%;font-size:20px;line-height:1.35}
+.calme.teinte aside .doc small{font-size:17px}
+.calme.teinte aside .doc .btn{min-height:44px;padding:0;border:0;background:none;color:var(--accent);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px;font-weight:500}
+.calme.teinte aside .docs+.t-suite{margin-top:32px}
+.calme.teinte .t-suite .btn{margin-top:12px}
+.calme.teinte .t-suite .question{display:block;margin:0;padding:0;border:0}
+.calme.teinte .t-suite .question h2{font-size:20px;font-weight:600}
+.calme.teinte .t-une{margin-top:44px}
+.calme.teinte .t-une img{display:block;max-width:100%;width:auto;height:auto;max-height:640px;object-fit:cover}
+.calme.teinte .corps img,.calme.teinte .photos figure img{border-radius:0}
+.calme.teinte .corps .wp-block-quote{border-left-width:1px;border-radius:0;background:none;font-size:22px}
+.calme.teinte .corps .wp-block-table th{background:none}
+.calme.teinte .voisins{margin-top:64px}
+
+/* Formulaires et connexion */
+.calme.teinte .avis,.calme.teinte .comment-respond{max-width:760px}
+.calme.teinte .t-une~.avis,.calme.teinte .t-article~section{margin-top:56px}
+.calme.teinte .carte{padding:28px;border-radius:3px}
+.calme.teinte .entree>img{height:auto;aspect-ratio:4/3;border-radius:0}
+.calme.teinte .copro-etat{border-radius:3px;padding:2px 10px}
+.calme.teinte .copro-etat.nouveau{background:var(--accent);color:#fff}
+.calme.teinte .copro-etat.encours{background:none;color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.calme.teinte .copro-resultats i,.calme.teinte .copro-mois.copro-mois.copro-mois.copro-mois a{border-radius:0}
+
+/* Bas de page : toutes les rubriques */
+.calme.teinte .t-bas{background:var(--accent);color:#fff}
+.calme.teinte .t-bas .w{padding-top:48px;padding-bottom:56px}
+.calme.teinte .t-rubriques{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:28px}
+.calme.teinte .t-rubriques a{display:block;padding-top:12px;border-top:1px solid var(--champ);text-decoration:none}
+.calme.teinte .t-bas .t-rubriques a{border-color:rgba(255,255,255,.33);color:#fff}
+.calme.teinte .t-rubriques a:hover b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
+.calme.teinte .t-rubriques b{display:block;font-size:clamp(20px,1.8vw,23px);font-weight:500;line-height:1.25}
+.calme.teinte .t-rubriques span{display:block;margin-top:3px;font-size:17px;text-wrap:balance}
+.calme.teinte .t-bas :focus-visible{outline-color:#fff}
+.calme.teinte .pied{background:none;font-size:17px}
+
+@media (max-width:1100px) and (min-width:861px){.calme.teinte .t-rubriques{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:860px){
+  .calme.teinte h2{font-size:26px}
+  .calme.teinte .haut{padding-top:14px;padding-bottom:12px;gap:4px 16px}
+  .calme.teinte .haut>.t-loupe{display:none}
+  .calme.teinte .tiroir summary{border-radius:3px}
+  .calme.teinte .tiroir .menu a{min-height:52px}
+  .calme.teinte .t-mot{margin-top:36px;gap:32px}
+  .calme.teinte .t-cote{flex-direction:column;align-items:stretch;margin-top:8px}
+  .calme.teinte .t-cote .t-photo{order:-1;flex:none}
+  .calme.teinte .t-cote>div{flex:none}
+  .calme.teinte .t-deux,.calme.teinte .t-article{grid-template-columns:minmax(0,1fr);margin-top:48px;gap:48px}
+  .calme.teinte .t-article{margin-top:28px;gap:36px}
+  .calme.teinte aside .doc .btn{flex:none}
+  .calme.teinte .lignes a.l b{font-size:23px}
+  .calme.teinte .lignes.pub a.l{grid-template-columns:minmax(0,1fr)}
+  .calme.teinte .t-entete{flex-direction:column;align-items:stretch}
+  .calme.teinte .t-entete>div{flex:none}
+  .calme.teinte .t-entete .dessin{flex:none;width:100%}
+  .calme.teinte .t-annee{grid-template-columns:minmax(0,1fr)}
+  .calme.teinte .corps{font-size:19px}
+  .calme.teinte .t-bas .w{padding-top:36px;padding-bottom:40px}
+  .calme.teinte .t-rubriques{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+  .calme.teinte .t-trouver{margin-top:44px}
+  .calme.teinte .t-ag{flex-basis:auto;padding:22px 22px 26px}
+  .calme.teinte .t-rubriques span{font-size:16px}
+}
+@media print{.calme.teinte .t-bas,.calme.teinte .t-suite{display:none}}
