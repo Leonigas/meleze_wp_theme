@@ -85,7 +85,7 @@ function copro_ecran_assistant() {
 		echo '<label style="display:block"><input type="radio" name="identite" value="' . esc_attr( $k ) . '" ' . checked( $identite, $k, false ) . '> ' . esc_html( $t ) . '</label>';
 	}
 	echo '<p class="description">' . ( $theme ? 'Les couleurs et les textes se changent aussi dans Apparence &gt; Personnaliser.' : 'Le thème fourni sera installé et activé.' ) . '</p></td></tr>';
-	foreach ( array( 'photo' => array( 'Grande photo', 'JPEG ou WebP, en largeur, 1600 pixels au moins. Sans photo, l\'accueil montre un dessin.' ), 'photo_connexion' => array( 'Photo de la page de connexion', 'Facultative. Sans elle, la grande photo sert aussi à la connexion.' ), 'logo' => array( 'Logo', 'Image carrée. Sans logo, une petite maison s\'affiche.' ) ) as $k => $t ) {
+	foreach ( array( 'photo' => array( 'Grande photo', 'JPEG ou WebP, en largeur, 2560 pixels de large si possible pour rester nette sur un grand écran. Sans photo, l\'accueil montre un dessin.' ), 'photo_connexion' => array( 'Photo de la page de connexion', 'Facultative. Sans elle, la grande photo sert aussi à la connexion.' ), 'logo' => array( 'Logo', 'Image carrée. Sans logo, une petite maison s\'affiche.' ) ) as $k => $t ) {
 		echo '<tr><th><label for="c-' . esc_attr( $k ) . '">' . esc_html( $t[0] ) . '</label></th><td><input type="file" id="c-' . esc_attr( $k ) . '" name="' . esc_attr( $k ) . '" accept="image/jpeg,image/png,image/webp"><p class="description">' . ( get_theme_mod( $k ) ? 'Image déjà en place. Choisissez un fichier pour la remplacer. ' : '' ) . esc_html( $t[1] ) . '</p></td></tr>';
 	}
 	echo '</table>';
@@ -321,7 +321,7 @@ function copro_recevoir_images() {
 			continue;
 		}
 		$ancienne = get_theme_mod( $k );
-		$url      = 'logo' !== $k ? wp_get_attachment_image_url( $id, '2048x2048' ) : wp_get_attachment_url( $id );
+		$url      = wp_get_attachment_url( $id ); // Entière (2560 pixels au plus) : le thème sert une taille plus légère aux petits écrans.
 		set_theme_mod( $k, $url );
 		if ( 'photo' === $k && ( ! get_theme_mod( 'photo_connexion' ) || get_theme_mod( 'photo_connexion' ) === $ancienne || copro_est_visuel_exemple( get_theme_mod( 'photo_connexion' ) ) ) ) {
 			set_theme_mod( 'photo_connexion', $url );

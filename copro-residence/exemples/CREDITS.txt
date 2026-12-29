@@ -1,6 +1,8 @@
 Images d'exemple de Résidence en ligne. Toutes peuvent être redistribuées et utilisées dans un cadre commercial.
 
 Photos : licence CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/deed.fr), reprises de thèmes du répertoire WordPress.org dont le fichier readme.txt déclare cette licence. Relevé du 29 décembre 2026.
+chalet.jpg      thème Resort Vacation, images/banner.jpg (photos pxhere.com, CC0) ; recadrée, couleurs adoucies
+sentier.jpg     thème Trekking Blocks, images/act-2.jpg (photos pxhere.com, CC0) ; recadrée
 accueil.jpg     thème Winterlight Blog, assets/images/bg.jpg (photos pxhere.com, CC0)
 connexion.jpg   thème WENS TrekX, assets/images/seven.jpg, https://pxhere.com/en/photo/816613
 automne.jpg     thème WENS TrekX, assets/images/two.jpg, https://pxhere.com/en/photo/892685
