@@ -8,7 +8,9 @@ $photo   = '<figure class="t-photo"><img ' . calme_photo( 'photo', $petite ? arr
 $phrase  = '<div class="t-phrase"><h1>' . esc_html( $mot ? $mot : calme( 'phrase' ) ) . '</h1>'
 	. ( $mot && calme( 'mot_suite' ) ? '<p class="intro">' . esc_html( calme( 'mot_suite' ) ) . '</p>' : '' )
 	. ( $mot && calme( 'mot_signature' ) ? '<p class="t-signe">' . esc_html( calme( 'mot_signature' ) ) . '</p>' : '' ) . '</div>';
-$encart  = $ag ? '<section class="t-ag"><h2>' . esc_html( calme( 'ag_date' ) ) . '</h2><p>' . esc_html( implode( ', ', array_filter( array( calme( 'ag_titre' ), calme( 'ag_lieu' ) ) ) ) ) . '</p>' . ( calme( 'ag_lien' ) ? '<a href="' . esc_url( calme( 'ag_lien' ) ) . '">Voir les informations</a>' : '' ) . '</section>' : '';
+$a       = calme_ag();
+$encart  = $a ? '<section class="t-ag"><p>' . esc_html( $a[0] ) . '</p><h2>' . esc_html( $a[1] ) . '</h2>' . ( $a[2] ? '<p>' . esc_html( $a[2] ) . '</p>' : '' )
+	. ( $a[3] ? '<a class="btn" href="' . esc_url( $a[3] ) . '">' . esc_html( $a[4] ) . '</a>' : '' ) . ( $a[5] ? '<a class="t-rendu" href="' . esc_url( $a[5] ) . '">Compte rendu de la dernière assemblée</a>' : '' ) . '</section>' : '';
 ob_start();
 do_action( 'calme_accueil' );
 $agenda = trim( ob_get_clean() );
@@ -19,6 +21,10 @@ $agenda = trim( ob_get_clean() );
 <?php else : ?>
 <?php echo $photo; ?>
 <div class="w t-mot"><?php echo $phrase . $encart; ?></div>
+<?php endif; ?>
+<?php if ( is_user_logged_in() || calme( 'menu_public' ) ) : // Trouver une information : juste après l'assemblée, avant les nouvelles. ?>
+<section class="w t-trouver"><div><h2><label for="t-cherche">Que cherchez-vous&nbsp;?</label></h2><form class="t-cherche" role="search" method="get" action="<?php echo esc_url( home_url( '/' ) ); ?>"><div><input id="t-cherche" type="search" name="s" required placeholder="Un mot : badge, chauffage, parking"><button type="submit" class="btn">Chercher</button></div></form></div>
+<?php echo calme_toutes_rubriques(); ?></section>
 <?php endif; ?>
 <div class="w t-deux<?php echo $agenda ? '' : ' seul'; ?>">
 <?php if ( $dernieres ) : ?><section class="bloc"><h2>Dernières nouvelles</h2><ul class="lignes pub"><?php foreach ( $dernieres as $p ) { echo calme_ligne( $p, array( 'rubrique' => true ) ); } ?></ul></section><?php endif; ?>

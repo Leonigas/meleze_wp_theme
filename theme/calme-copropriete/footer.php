@@ -3,13 +3,9 @@ defined( 'ABSPATH' ) || exit;
 if ( ! is_front_page() && calme_motif() ) {
 	echo '<div class="finmotif">' . calme_motif() . '</div>';
 }
-// Allure « La teinte » : toutes les rubriques, avec leur description, en bas de chaque page.
-if ( calme_est_teinte() && ( is_user_logged_in() || calme( 'menu_public' ) ) ) {
-	echo '<nav class="t-bas" aria-label="Toutes les rubriques"><div class="w">';
-	foreach ( calme_menu() as $e ) {
-		echo '<a href="' . esc_url( $e[1] ) . '"><b>' . esc_html( $e[0] ) . '</b>' . ( $e[2] ? '<span>' . esc_html( $e[2] ) . '</span>' : '' ) . '</a>';
-	}
-	echo '</div></nav>';
+// Allure « La teinte » : toutes les rubriques, avec leur description, en bas de chaque page. L'accueil les montre plus haut.
+if ( calme_est_teinte() && ! is_front_page() && ( is_user_logged_in() || calme( 'menu_public' ) ) ) {
+	echo '<div class="t-bas"><div class="w">' . calme_toutes_rubriques() . '</div></div>';
 }
 ?>
 <footer class="pied"><div class="w"><span>© <?php echo esc_html( wp_date( 'Y' ) . ' ' . calme( 'pied' ) ); ?></span><nav aria-label="Pied de page"><?php

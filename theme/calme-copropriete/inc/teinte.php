@@ -309,3 +309,12 @@ add_action( 'wp_enqueue_scripts', function () {
 	}
 	wp_add_inline_style( 'calme-teinte', '.calme.teinte.teinte{' . $css . '}' );
 }, 30 );
+
+/** Toutes les rubriques, avec leur description : sur l'accueil et en bas des autres pages. */
+function calme_toutes_rubriques() {
+	$o = '<nav class="t-rubriques" aria-label="Toutes les rubriques">';
+	foreach ( calme_menu() as $e ) {
+		$o .= '<a href="' . esc_url( $e[1] ) . '"><b>' . esc_html( $e[0] ) . '</b>' . ( $e[2] ? '<span>' . esc_html( $e[2] ) . '</span>' : '' ) . '</a>';
+	}
+	return $o . '</nav>';
+}
