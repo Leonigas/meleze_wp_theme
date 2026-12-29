@@ -5,10 +5,17 @@
 defined( 'ABSPATH' ) || exit;
 
 function copro_regles_fichiers() {
-	$base = (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH );
+	$base   = (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH );
+	// Images envoyées directement par le serveur : utile aux articles de dizaines de photos sur un petit hébergement. Les photos de signalement et de profil, et l'aperçu d'un PDF, restent vérifiés.
+	$images = copro_reglage( 'images_directes' ) ? array(
+		'RewriteCond %{REQUEST_URI} !/(' . COPRO_DOSSIER_SIGNALEMENTS . '|' . COPRO_DOSSIER_PROFILS . '|ultimatemember)/',
+		'RewriteCond %{REQUEST_URI} !-pdf(-[0-9]+x[0-9]+)?\.jpe?g$ [NC]',
+		'RewriteRule \.(jpe?g|png|gif|webp|avif|svg|ico)$ - [NC,L]',
+	) : array();
 	return array(
 		'<IfModule mod_rewrite.c>',
 		'RewriteEngine On',
+		...$images,
 		'RewriteCond %{REQUEST_FILENAME} -d',
 		'RewriteRule ^ - [F]',
 		'RewriteRule ^(.+)$ ' . ( $base ? $base : '/' ) . 'index.php?copro_fichier=$1 [L,B]',
@@ -21,12 +28,20 @@ function copro_regles_fichiers() {
 
 /** Écrit les règles dans le dossier des fichiers (Apache et LiteSpeed, donc la plupart des hébergements mutualisés). Même sur un site ouvert : les documents du conseil restent réservés. */
 function copro_proteger_dossier() {
+	if ( copro_a_reprendre() ) {
+		return true; // La protection en place reste jusqu'à la reprise.
+	}
 	require_once ABSPATH . 'wp-admin/includes/misc.php';
 	$dossier = wp_upload_dir( null, false )['basedir'];
 	if ( ! wp_mkdir_p( $dossier ) ) {
 		return false;
 	}
-	return insert_with_markers( $dossier . '/.htaccess', 'Copro documents', copro_regles_fichiers() );
+	// Ancienne protection par document : elle passerait avant la nôtre et ne connaît pas les contenus du conseil.
+	$f = $dossier . '/.htaccess';
+	if ( file_exists( $f ) && false !== strpos( (string) file_get_contents( $f ), 'residence_document' ) ) {
+		file_put_contents( $f, preg_replace( '#^RewriteRule [^\n]*index\.php\?residence_document=[^\n]*\n#m', '', file_get_contents( $f ) ) );
+	}
+	return insert_with_markers( $f, 'Copro documents', copro_regles_fichiers() );
 }
 
 /** Nom d'un fichier sans la taille ajoutée par WordPress : « 2026/01/photo-300x200.jpg » devient « 2026/01/photo.jpg ». */

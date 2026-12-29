@@ -62,7 +62,8 @@ function copro_ecran_assistant() {
 		echo '<tr><th><label for="c-' . esc_attr( $cle ) . '">' . esc_html( $titre ) . '</label></th><td><input class="regular-text" type="' . esc_attr( $type ) . '" id="c-' . esc_attr( $cle ) . '" name="' . esc_attr( $cle ) . '" value="' . esc_attr( $r[ $cle ] ?? '' ) . '">' . ( $aide ? '<p class="description">' . esc_html( $aide ) . '</p>' : '' ) . '</td></tr>';
 	};
 	$theme    = function_exists( 'calme' );
-	$identite = get_theme_mod( 'identite', 'foret' );
+	$identite = $theme ? calme_identite() : 'foret';
+	$propre   = $theme && ! in_array( $identite, array( 'foret', 'azur' ), true );
 	echo '<div class="wrap"><h1>Installer le site de la résidence</h1>';
 	copro_note();
 	if ( $fait ) {
@@ -81,7 +82,7 @@ function copro_ecran_assistant() {
 	echo '</td></tr>';
 	$ligne( 'mail', 'E-mail de contact', 'Reçoit les demandes d\'accès et les messages.', 'email' );
 	echo '</table><h2>2. Le style</h2><table class="form-table"><tr><th>Couleurs de départ</th><td>';
-	foreach ( array( 'foret' => 'Forêt (vert et crème)', 'azur' => 'Azur (bleu et blanc)' ) as $k => $t ) {
+	foreach ( ( $propre ? array( $identite => 'Celles de votre résidence : ' . calme_identites()[ $identite ]['libelle'] ) : array( 'foret' => 'Forêt (vert et crème)', 'azur' => 'Azur (bleu et blanc)' ) ) as $k => $t ) {
 		echo '<label style="display:block"><input type="radio" name="identite" value="' . esc_attr( $k ) . '" ' . checked( $identite, $k, false ) . '> ' . esc_html( $t ) . '</label>';
 	}
 	echo '<p class="description">' . ( $theme ? 'Les couleurs et les textes se changent aussi dans Apparence &gt; Personnaliser.' : 'Le thème fourni sera installé et activé.' ) . '</p></td></tr>';
@@ -102,6 +103,8 @@ function copro_ecran_assistant() {
 	echo '</fieldset><h2>5. L\'accès et les services</h2>';
 	foreach ( array(
 		array( 'prive', 'Réserver le site et ses documents aux copropriétaires', $r['prive'] ),
+		array( 'accueil_public', 'Montrer la page d\'accueil aux visiteurs, sans menu ni article. Décoché : ils arrivent sur la page de connexion.', $r['accueil_public'] ),
+		array( 'images_directes', 'Laisser le serveur envoyer lui-même les photos des articles : plus rapide sur un petit hébergement, mais une photo s\'ouvre alors sans connexion si on connaît son adresse. Les PDF restent protégés.', $r['images_directes'] ),
 		array( 'cache_moteurs', 'Demander aux moteurs de recherche de ne pas afficher le site', $fait ? ! get_option( 'blog_public' ) : true ),
 		array( 'avis', 'Prévenir les copropriétaires par e-mail à chaque nouvel article ou sondage', $r['avis'] ),
 		...array_map( function ( $s, $c ) use ( $r ) {
@@ -140,7 +143,7 @@ add_action( 'admin_post_copro_installer', function () {
 	}
 	$notes = copro_installer( array(
 		'nom'           => $t( 'nom' ),
-		'identite'      => 'azur' === $t( 'identite' ) ? 'azur' : 'foret',
+		'identite'      => function_exists( 'calme_identites' ) && isset( calme_identites()[ $t( 'identite' ) ] ) ? $t( 'identite' ) : ( 'azur' === $t( 'identite' ) ? 'azur' : 'foret' ),
 		'rubriques'     => array_intersect( array_keys( copro_rubriques() ), (array) ( $p['rubriques'] ?? array() ) ),
 		'cache_moteurs' => ! empty( $p['cache_moteurs'] ),
 		'exemples'      => ! empty( $p['exemples'] ),
@@ -156,6 +159,8 @@ add_action( 'admin_post_copro_installer', function () {
 			'mail'        => $mail,
 			'hebergeur'   => $t( 'hebergeur' ),
 			'prive'       => empty( $p['prive'] ) ? 0 : 1,
+			'accueil_public'  => empty( $p['accueil_public'] ) ? 0 : 1,
+			'images_directes' => empty( $p['images_directes'] ) ? 0 : 1,
 			'avis'        => empty( $p['avis'] ) ? 0 : 1,
 			'demo'        => empty( $p['demo'] ) ? 0 : 1,
 		) + array_map( function ( $s ) use ( $p ) {
@@ -166,15 +171,18 @@ add_action( 'admin_post_copro_installer', function () {
 	copro_retour( 'copro-etat', $notes ? implode( ' ', $notes ) : 'Le site est installé. Voici ce qu\'il reste à vérifier.', (bool) $notes );
 } );
 
-/** Fait toute l'installation. Renvoie les problèmes rencontrés. */
+/** Fait toute l'installation. Renvoie les problèmes rencontrés. « existant » : site déjà en service, dont le nom, l'identité et les textes sont gardés. */
 function copro_installer( $c ) {
 	$notes = array();
+	$garde = ! empty( $c['existant'] );
 	update_option( 'copro_reglages', $c['reglages'] );
 	copro_creer_roles();
 
 	// Réglages de WordPress.
-	update_option( 'blogname', $c['nom'] );
-	update_option( 'blogdescription', copro_coordonnee( 'lieu' ) );
+	if ( ! $garde ) {
+		update_option( 'blogname', $c['nom'] );
+		update_option( 'blogdescription', copro_coordonnee( 'lieu' ) );
+	}
 	update_option( 'blog_public', $c['cache_moteurs'] ? 0 : 1 );
 	update_option( 'users_can_register', 0 );
 	update_option( 'default_role', 'copro_attente' ); // Un compte créé par un autre moyen n'ouvre rien sans validation.
@@ -209,18 +217,22 @@ function copro_installer( $c ) {
 			switch_theme( COPRO_THEME );
 		}
 	}
-	set_theme_mod( 'identite', $c['identite'] );
-	set_theme_mod( 'mail', copro_coordonnee( 'mail' ) );
+	if ( ! $garde ) {
+		set_theme_mod( 'identite', $c['identite'] );
+		set_theme_mod( 'mail', copro_coordonnee( 'mail' ) );
+	}
+	// Un thème enfant donne ses propres phrases.
+	$phrases = in_array( function_exists( 'calme_identite' ) ? calme_identite() : 'foret', array( 'foret', 'azur' ), true );
 	set_theme_mod( 'menu_public', $c['reglages']['prive'] ? '0' : '1' );
-	if ( ! get_theme_mod( 'phrase' ) ) {
+	if ( $phrases && ! get_theme_mod( 'phrase' ) ) {
 		set_theme_mod( 'phrase', 'conseil' === $c['reglages']['type'] ? 'Le site du conseil syndical : comptes rendus, règlements et nouvelles de la résidence.' : 'Le site de l\'association des propriétaires : comptes rendus, règlements et nouvelles de la résidence.' );
 	}
-	if ( ! get_theme_mod( 'bienvenue' ) ) {
+	if ( $phrases && ! get_theme_mod( 'bienvenue' ) ) {
 		set_theme_mod( 'bienvenue', 'Le site réservé aux copropriétaires.' );
 	}
 
 	// Contenus livrés avec WordPress, s'ils n'ont pas été modifiés.
-	foreach ( array( array( 'hello-world', 'post' ), array( 'bonjour-tout-le-monde', 'post' ), array( 'sample-page', 'page' ), array( 'page-d-exemple', 'page' ), array( 'privacy-policy', 'page' ), array( 'politique-de-confidentialite', 'page' ) ) as $x ) {
+	foreach ( $garde ? array() : array( array( 'hello-world', 'post' ), array( 'bonjour-tout-le-monde', 'post' ), array( 'sample-page', 'page' ), array( 'page-d-exemple', 'page' ), array( 'privacy-policy', 'page' ), array( 'politique-de-confidentialite', 'page' ) ) as $x ) {
 		$q = get_page_by_path( $x[0], OBJECT, $x[1] );
 		if ( $q && $q->ID < 4 && $q->post_date === $q->post_modified ) {
 			wp_trash_post( $q->ID );
@@ -430,6 +442,12 @@ function copro_installer_extension( $s ) {
 }
 
 add_action( 'admin_notices', function () {
+	if ( copro_a_reprendre() ) {
+		if ( current_user_can( 'manage_options' ) && 'copro-reprise' !== ( $_GET['page'] ?? '' ) ) {
+			echo '<div class="notice notice-info"><p><strong>' . esc_html( COPRO_PRODUIT ) . ' : l\'extension est prête et n\'a encore rien changé.</strong> Ce site utilise Ultimate Member. <a class="button button-primary" href="' . esc_url( admin_url( 'admin.php?page=copro-reprise' ) ) . '">Reprendre ses comptes</a></p></div>';
+		}
+		return;
+	}
 	if ( ! get_option( 'copro_installe' ) && current_user_can( 'manage_options' ) && 'copro-assistant' !== ( $_GET['page'] ?? '' ) ) {
 		echo '<div class="notice notice-info"><p><strong>' . esc_html( COPRO_PRODUIT ) . ' : l\'extension est prête.</strong> <a class="button button-primary" href="' . esc_url( admin_url( 'admin.php?page=copro-assistant' ) ) . '">Installer le site de la résidence</a></p></div>';
 	}
