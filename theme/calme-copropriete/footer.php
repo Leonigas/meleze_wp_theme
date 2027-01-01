@@ -9,7 +9,10 @@ if ( calme_est_teinte() && ! is_front_page() && ( is_user_logged_in() || calme( 
 }
 ?>
 <footer class="pied"><div class="w"><span>© <?php echo esc_html( wp_date( 'Y' ) . ' ' . calme( 'pied' ) ); ?></span><nav aria-label="Pied de page"><?php
-if ( calme( 'mail' ) ) {
+// Le formulaire plutôt que l'adresse, que les robots ramassent pour le spam et l'hameçonnage.
+if ( calme_page( 'contact' ) ) {
+	echo '<a href="' . esc_url( calme_page( 'contact' ) ) . '">Contact</a>';
+} elseif ( calme( 'mail' ) ) {
 	echo '<a href="' . esc_url( 'mailto:' . calme( 'mail' ) ) . '">' . esc_html( calme( 'mail' ) ) . '</a>';
 }
 foreach ( array( 'mentions-legales' => 'Mentions légales', 'politique-de-confidentialite' => 'Politique de confidentialité' ) as $s => $t ) {
