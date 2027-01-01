@@ -67,7 +67,7 @@ add_action( 'customize_register', function ( $wp ) {
 	foreach ( array(
 		'nom'          => array( 'entete', 'Nom du site dans l\'en-tête' ),
 		'sous_titre'   => array( 'entete', 'Ligne sous le nom' ),
-		'mail'         => array( 'entete', 'Adresse e-mail de contact' ),
+		'mail'         => array( 'entete', 'Adresse e-mail de contact (montrée seulement sans page Contact)' ),
 		'ecrire'       => array( 'entete', 'Texte du bouton de contact' ),
 		'pied'         => array( 'entete', 'Nom dans le pied de page' ),
 		'cookies'      => array( 'entete', 'Phrase sur les cookies, dans le pied de page' ),
