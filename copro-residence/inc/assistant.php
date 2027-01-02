@@ -98,7 +98,7 @@ function copro_ecran_assistant() {
 	$ligne( 'hebergeur', 'Hébergeur', 'Nom, adresse et téléphone de l\'hébergeur.' );
 	echo '</table><h2>4. Les rubriques</h2><fieldset>';
 	foreach ( copro_rubriques() as $s => $c ) {
-		echo '<label style="display:block;margin:6px 0"><input type="checkbox" name="rubriques[]" value="' . esc_attr( $s ) . '" ' . checked( $fait ? (bool) get_category_by_slug( $s ) : $c[3], true, false ) . '> <strong>' . esc_html( $c[0] ) . '</strong> : ' . esc_html( $c[1] ) . '</label>';
+		echo '<label style="display:block;margin:6px 0"><input type="checkbox" name="rubriques[]" value="' . esc_attr( $s ) . '" ' . checked( $fait ? copro_rubrique_presente( $s ) : $c[3], true, false ) . '> <strong>' . esc_html( $c[0] ) . '</strong> : ' . esc_html( $c[1] ) . '</label>';
 	}
 	echo '</fieldset><h2>5. L\'accès et les services</h2>';
 	foreach ( array(
@@ -292,7 +292,7 @@ function copro_installer( $c ) {
 
 	// Rubriques.
 	foreach ( $c['rubriques'] as $s ) {
-		if ( ! get_category_by_slug( $s ) ) {
+		if ( ! copro_rubrique_presente( $s ) ) {
 			wp_insert_term( copro_rubriques()[ $s ][0], 'category', array( 'slug' => $s ) );
 		}
 	}

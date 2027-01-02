@@ -9,14 +9,20 @@ const COPRO_TEXTE_PROFIL = '<strong>Votre photo de profil,</strong> si vous en a
 /** Rubriques proposées : nom, phrase de l'accueil, mot du lien, cochée au départ. */
 function copro_rubriques() {
 	return array(
-		'informations'   => array( 'Informations', 'Clés, chauffage, déneigement, consignes', 'Voir', true ),
-		'actualites'     => array( 'Actualités', 'Les nouvelles de la résidence', 'Lire', true ),
+		'informations'   => array( 'Informations', 'Clés, eau, chauffage, entretien, sécurité', 'Voir', true ),
+		'actualites'     => array( 'Actualités', 'Les nouvelles de la résidence et de la station', 'Lire', true ),
 		'comptes-rendus' => array( 'Comptes rendus', 'Les réunions et les assemblées', 'Lire', true ),
-		'reglements'     => array( 'Règlements', 'Règlement de copropriété et règles de vie', 'Lire', true ),
 		'travaux'        => array( 'Travaux', 'Études, votes et chantiers', 'Voir', true ),
+		'reglements'     => array( 'Règlements', 'Règlement de copropriété et règles de vie', 'Lire', true ),
 		'plans'          => array( 'Plans', 'Les plans de l\'immeuble', 'Voir', false ),
-		'station'        => array( 'Vie de la station', 'Navettes, commerces, événements', 'Voir', false ),
+		'statuts'        => array( 'Statuts', 'Les statuts de l\'association', 'Lire', false ),
 	);
+}
+
+/** La rubrique existe déjà, comme catégorie ou comme page publiée écrite à la main (« Statuts », « Règlements »). */
+function copro_rubrique_presente( $slug ) {
+	$page = get_page_by_path( $slug );
+	return get_category_by_slug( $slug ) || ( $page && 'publish' === $page->post_status );
 }
 
 function copro_bloc( $texte, $titre = false ) {
