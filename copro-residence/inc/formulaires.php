@@ -133,7 +133,7 @@ function copro_traiter_demande() {
 		return;
 	}
 	if ( ! $appartement ) {
-		copro_message( 'Vérifiez votre numéro d\'appartement : des chiffres, ou des chiffres et des lettres. Par exemple 01, A01 ou C101.' );
+		copro_message( COPRO_APPARTEMENT_REFUS );
 		return;
 	}
 	if ( copro_trop_envois() ) {
@@ -212,15 +212,21 @@ add_shortcode( 'copro_compte', function () {
 	} elseif ( 'adresse-lien' === copro_envoi() ) {
 		copro_message( 'Ce lien n\'est plus valable. Votre adresse actuelle est indiquée ci-dessous : si ce n\'est pas la bonne, recommencez le changement.' );
 	}
+	$manque = copro_appartement_manque( $u );
+	if ( $manque && ! copro_message() ) {
+		copro_message( 'Il manque votre numéro d\'appartement. Indiquez-le ci-dessous pour continuer votre visite.' );
+	}
 	$debut = '<form class="pile" method="post" action="">' . wp_nonce_field( 'copro_compte', '_wpnonce', true, false ) . '<input type="hidden" name="copro_form" value="compte">';
+	$photo = copro_profil_formulaire( $u, $debut );
 	return '<div class="copro-form">' . copro_message()
 		. '<p>' . esc_html( $u->display_name . ', ' . $u->user_email ) . ( get_option( 'copro_reprise' ) ? '<br>Identifiant : ' . esc_html( $u->user_login ) . '. Il sert aussi à vous connecter, et ne change pas.' : '' ) . '</p>'
-		. copro_profil_formulaire( $u, $debut )
+		. ( $manque ? '' : $photo )
 		. '<div class="carte"><h2>Mes informations</h2>' . $debut . '<input type="hidden" name="quoi" value="infos"><div class="duo">'
 		. copro_champ( 'prenom', 'Prénom', array( 'valeur' => $u->first_name, 'max' => 50 ) ) . copro_champ( 'nom', 'Nom', array( 'valeur' => $u->last_name, 'max' => 50 ) ) . '</div>'
-		. copro_champ( 'appartement', 'Numéro d\'appartement', array( 'aide' => 'Par exemple 01, A01 ou C101. Séparez plusieurs appartements par une virgule.', 'valeur' => copro_appartement_de( $u->ID ), 'requis' => false, 'max' => 40 ) )
+		. copro_champ( 'appartement', 'Numéro d\'appartement', array( 'aide' => 'Par exemple 01, A01 ou C101. Séparez plusieurs appartements par une virgule.', 'valeur' => copro_appartement_de( $u->ID ), 'requis' => ! $u->has_cap( 'copro_gerer' ), 'max' => 40 ) )
 		. ( copro_reglage( 'avis' ) ? '<label class="case"><input type="checkbox" name="avis" value="1" ' . checked( ! copro_avis_refuse( $u->ID ), true, false ) . '>Recevoir un e-mail à chaque nouvel article ou sondage</label>' : '' )
 		. '<button class="btn" type="submit">Enregistrer</button></form></div>'
+		. ( $manque ? $photo : '' )
 		. copro_adresse_formulaire( $u, $debut )
 		. '<div class="carte"><h2>Mot de passe</h2>' . $debut . '<input type="hidden" name="quoi" value="passe">'
 		. copro_champ( 'actuel', 'Mot de passe actuel', array( 'type' => 'password', 'auto' => 'current-password', 'max' => 4096 ) )
@@ -244,17 +250,20 @@ function copro_traiter_compte() {
 			copro_message( 'Indiquez votre prénom et votre nom.' );
 			return;
 		}
-		// Une saisie ancienne, dans un autre format, reste acceptée tant qu'elle n'est pas modifiée.
-		$saisie      = sanitize_text_field( copro_saisie( 'appartement' ) );
-		$appartement = copro_appartement_de( $u->ID ) === $saisie ? $saisie : copro_appartement( $saisie );
-		if ( $saisie && ! $appartement ) {
-			copro_message( 'Vérifiez votre numéro d\'appartement : des chiffres, ou des chiffres et des lettres. Par exemple 01, A01 ou C101.' );
+		$appartement = copro_appartement_saisi( copro_saisie( 'appartement' ), $u->ID );
+		if ( null === $appartement || ( '' === $appartement && ! $u->has_cap( 'copro_gerer' ) ) ) {
+			copro_message( COPRO_APPARTEMENT_REFUS );
 			return;
 		}
+		$retour = copro_appartement_manque( $u ) ? copro_appartement_retour() : '';
 		wp_update_user( array( 'ID' => $u->ID, 'first_name' => $prenom, 'last_name' => $nom, 'display_name' => "$prenom $nom" ) );
 		update_user_meta( $u->ID, COPRO_APPARTEMENT, $appartement );
 		if ( copro_reglage( 'avis' ) ) {
 			empty( $_POST['avis'] ) ? update_user_meta( $u->ID, 'copro_sans_avis', '1' ) : delete_user_meta( $u->ID, 'copro_sans_avis' );
+		}
+		if ( $retour ) {
+			wp_safe_redirect( $retour );
+			exit;
 		}
 		copro_fini( 'compte' );
 	} elseif ( 'profil' === $quoi ) {
