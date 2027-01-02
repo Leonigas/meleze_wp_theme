@@ -98,7 +98,7 @@ require COPRO_DIR . 'inc/contrats.php';
 require COPRO_DIR . 'inc/decisions.php';
 require COPRO_DIR . 'inc/rgpd.php';
 require COPRO_DIR . 'inc/mises-a-jour.php';
-if ( is_admin() ) {
+if ( is_admin() || wp_doing_cron() ) { // La tâche planifiée qui suit une mise à jour se sert aussi de ces fichiers.
 	require COPRO_DIR . 'inc/textes.php';
 	require COPRO_DIR . 'inc/exemples.php';
 	require COPRO_DIR . 'inc/assistant.php';
