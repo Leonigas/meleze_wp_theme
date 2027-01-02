@@ -3,7 +3,7 @@
  * Plugin Name: Résidence en ligne
  * Description: Le site clés en main d'une résidence : accès réservé aux copropriétaires, documents protégés, demandes d'accès, e-mail à chaque nouvel article, calendrier, signalements, sondages, contrats et décisions du conseil, contact et assistant d'installation.
  * Author: Léopold Guérin
- * Version: 1.12.1
+ * Version: 1.13.0
  * Update URI: https://copro-residence.invalid/
  * Requires at least: 6.6
  * Requires PHP: 8.0
@@ -14,7 +14,7 @@ defined( 'ABSPATH' ) || exit;
 
 // Le nom commercial n'apparaît qu'ici et dans l'en-tête ci-dessus. Le code garde le préfixe neutre « copro ».
 define( 'COPRO_PRODUIT', 'Résidence en ligne' );
-define( 'COPRO_VERSION', '1.12.1' );
+define( 'COPRO_VERSION', '1.13.0' );
 define( 'COPRO_DIR', plugin_dir_path( __FILE__ ) );
 define( 'COPRO_URL', plugin_dir_url( __FILE__ ) );
 define( 'COPRO_THEME', 'calme-copropriete' );
@@ -84,6 +84,7 @@ require COPRO_DIR . 'inc/acces.php';
 require COPRO_DIR . 'inc/lecteurs.php';
 require COPRO_DIR . 'inc/documents.php';
 require COPRO_DIR . 'inc/membres.php';
+require COPRO_DIR . 'inc/appartement.php';
 require COPRO_DIR . 'inc/affiche.php';
 require COPRO_DIR . 'inc/formulaires.php';
 require COPRO_DIR . 'inc/profils.php';
@@ -97,7 +98,7 @@ require COPRO_DIR . 'inc/contrats.php';
 require COPRO_DIR . 'inc/decisions.php';
 require COPRO_DIR . 'inc/rgpd.php';
 require COPRO_DIR . 'inc/mises-a-jour.php';
-if ( is_admin() ) {
+if ( is_admin() || wp_doing_cron() ) { // La tâche planifiée qui suit une mise à jour se sert aussi de ces fichiers.
 	require COPRO_DIR . 'inc/textes.php';
 	require COPRO_DIR . 'inc/exemples.php';
 	require COPRO_DIR . 'inc/assistant.php';

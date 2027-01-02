@@ -25,6 +25,8 @@ Le site clés en main d'une résidence : accès réservé, documents protégés,
 * Une réponse à un signalement peut indiquer le prestataire et la date prévue. Tous les copropriétaires les voient.
 * Après une mise à jour depuis la version 1.7 ou avant, relancer l'assistant pour créer les pages qui manquent, dont Contrats et Décisions.
 * Un appartement s'écrit en chiffres, ou en chiffres et lettres : 01, A01, C101. Une saisie plus ancienne reste telle quelle tant qu'elle n'est pas modifiée.
+* L'appartement est obligatoire. Un copropriétaire qui n'en a pas est conduit à « Mon compte » pour le donner, puis à la page qu'il demandait. Les gestionnaires ne sont pas concernés.
+* Un gestionnaire peut saisir les appartements dans Résidence en ligne > Copropriétaires, et dans la fiche d'un compte (Utilisateurs).
 * Chacun change son adresse e-mail dans « Mon compte », avec son mot de passe. La nouvelle adresse ne sert qu'après l'ouverture du lien qu'elle reçoit, valable deux jours.
 * Pour une démonstration : relancer l'assistant et cocher le contenu, les images et les coordonnées d'exemple. « Retirer le contenu d'exemple », dans l'état du site, remet vos images et vos coordonnées.
 
