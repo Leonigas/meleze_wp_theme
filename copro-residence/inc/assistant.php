@@ -96,20 +96,22 @@ function copro_ecran_assistant() {
 	$ligne( 'telephone', 'Téléphone' );
 	$ligne( 'responsable', 'Directeur de la publication', 'Le président de l\'association, par exemple.' );
 	$ligne( 'hebergeur', 'Hébergeur', 'Nom, adresse et téléphone de l\'hébergeur.' );
-	echo '</table><h2>4. Les rubriques</h2><fieldset>';
+	echo '</table><h2>4. Les menus</h2><p>Cochez ce que le menu doit proposer. Une rubrique apparaît avec son premier article, et la page Contact est toujours là. Au-delà d\'une ligne, le menu range la suite sous « Plus ».</p>';
+	echo '<h3>Les rubriques, où vous publiez vos articles et documents</h3><fieldset style="columns:420px 2;max-width:1000px">';
 	foreach ( copro_rubriques() as $s => $c ) {
-		echo '<label style="display:block;margin:6px 0"><input type="checkbox" name="rubriques[]" value="' . esc_attr( $s ) . '" ' . checked( $fait ? copro_rubrique_presente( $s ) : $c[3], true, false ) . '> <strong>' . esc_html( $c[0] ) . '</strong> : ' . esc_html( $c[1] ) . '</label>';
+		echo '<label style="display:block;padding:3px 0;break-inside:avoid"><input type="checkbox" name="rubriques[]" value="' . esc_attr( $s ) . '" ' . checked( $fait ? copro_rubrique_presente( $s ) : $c[3], true, false ) . '> <strong>' . esc_html( $c[0] ) . '</strong> : ' . esc_html( $c[1] ) . '</label>';
 	}
-	echo '</fieldset><h2>5. L\'accès et les services</h2>';
+	echo '</fieldset><h3>Les pages de service</h3><fieldset>';
+	foreach ( copro_services() as $s => $c ) {
+		echo '<label style="display:block;margin:6px 0"><input type="checkbox" name="' . esc_attr( $s ) . '" value="1" ' . checked( (bool) $r[ $s ], true, false ) . '> <strong>' . esc_html( $c[0] ) . '</strong>' . esc_html( substr( $c[3], strlen( $c[0] ) ) ) . '</label>';
+	}
+	echo '</fieldset><h2>5. L\'accès et les options</h2>';
 	foreach ( array(
 		array( 'prive', 'Réserver le site et ses documents aux copropriétaires', $r['prive'] ),
 		array( 'accueil_public', 'Montrer la page d\'accueil aux visiteurs, sans menu ni article. Décoché : ils arrivent sur la page de connexion.', $r['accueil_public'] ),
 		array( 'images_directes', 'Laisser le serveur envoyer lui-même les photos des articles : plus rapide sur un petit hébergement, mais une photo s\'ouvre alors sans connexion si on connaît son adresse. Les PDF restent protégés.', $r['images_directes'] ),
 		array( 'cache_moteurs', 'Demander aux moteurs de recherche de ne pas afficher le site', $fait ? ! get_option( 'blog_public' ) : true ),
 		array( 'avis', 'Prévenir les copropriétaires par e-mail à chaque nouvel article ou sondage', $r['avis'] ),
-		...array_map( function ( $s, $c ) use ( $r ) {
-			return array( $s, $c[3], $r[ $s ] );
-		}, array_keys( copro_services() ), copro_services() ),
 		array( 'extensions', 'Installer les extensions conseillées (sauvegardes, envoi des e-mails, double authentification)', ! $fait ),
 		array( 'exemples', copro_a_des_exemples() ? 'Remplacer le contenu d\'exemple par celui de cette version (articles, dates, sondage, contrats, décisions), même modifié' : 'Ajouter un contenu d\'exemple : articles, dates, sondage, contrats, décisions (à retirer ensuite en un clic)', ! $fait ),
 		array( 'visuels', $fait ? 'Mettre les photos et le logo d\'exemple à la place des vôtres, qui reviendront quand vous retirerez les exemples' : 'Mettre des photos et un logo d\'exemple, en attendant les vôtres', ! $fait ),

@@ -10,12 +10,30 @@ const COPRO_TEXTE_PROFIL = '<strong>Votre photo de profil,</strong> si vous en a
 function copro_rubriques() {
 	return array(
 		'informations'   => array( 'Informations', 'Clés, eau, chauffage, entretien, sécurité', 'Voir', true ),
-		'actualites'     => array( 'Actualités', 'Les nouvelles de la résidence et de la station', 'Lire', true ),
+		'actualites'     => array( 'Actualités', 'Les nouvelles de la résidence', 'Lire', true ),
 		'comptes-rendus' => array( 'Comptes rendus', 'Les réunions et les assemblées', 'Lire', true ),
-		'travaux'        => array( 'Travaux', 'Études, votes et chantiers', 'Voir', true ),
 		'reglements'     => array( 'Règlements', 'Règlement de copropriété et règles de vie', 'Lire', true ),
+		'travaux'        => array( 'Travaux', 'Études, votes et chantiers', 'Voir', true ),
+		'station'        => array( 'Vie de la station', 'Navettes, commerces, événements', 'Voir', true ),
+		'assemblees'     => array( 'Assemblées générales', 'Convocations, pouvoirs et résultats des votes', 'Voir', false ),
+		'budget'         => array( 'Budget et charges', 'Comptes, appels de charges et budget voté', 'Voir', false ),
 		'plans'          => array( 'Plans', 'Les plans de l\'immeuble', 'Voir', false ),
 		'statuts'        => array( 'Statuts', 'Les statuts de l\'association', 'Lire', false ),
+		'nouveaux'       => array( 'Nouveaux copropriétaires', 'Les premières démarches', 'Lire', false ),
+		'numeros-utiles' => array( 'Numéros utiles', 'Gardien, syndic, dépannage et urgences', 'Voir', false ),
+		'securite'       => array( 'Sécurité', 'Incendie, accès et consignes d\'urgence', 'Lire', false ),
+		'assurances'     => array( 'Assurances et sinistres', 'Que faire après un dégât des eaux', 'Lire', false ),
+		'energie'        => array( 'Chauffage et énergie', 'Réglages, consommations et économies', 'Voir', false ),
+		'dechets'        => array( 'Tri et déchets', 'Collecte, tri et encombrants', 'Voir', false ),
+		'stationnement'  => array( 'Stationnement', 'Parkings, garages et recharge électrique', 'Voir', false ),
+		'equipements'    => array( 'Équipements communs', 'Local à skis, laverie, ascenseur', 'Voir', false ),
+		'location'       => array( 'Louer son appartement', 'Règles, démarches et accueil des vacanciers', 'Lire', false ),
+		'transports'     => array( 'Venir et se déplacer', 'Routes, gares et état des cols', 'Voir', false ),
+		'adresses'       => array( 'Bonnes adresses', 'Commerces, artisans et médecins', 'Voir', false ),
+		'annonces'       => array( 'Petites annonces', 'Ventes, recherches et coups de main', 'Lire', false ),
+		'photos'         => array( 'Photos', 'La résidence au fil des saisons', 'Voir', false ),
+		'questions'      => array( 'Questions fréquentes', 'Les réponses aux questions courantes', 'Lire', false ),
+		'archives'       => array( 'Archives', 'Les documents des années passées', 'Voir', false ),
 	);
 }
 
@@ -49,7 +67,7 @@ function copro_services() {
 		'signalements' => array( 'Signalements', 'Signaler un problème et suivre sa réparation', 'Voir', 'Signalements : les copropriétaires signalent un problème, le conseil indique où il en est' ),
 		'sondages'     => array( 'Sondages', 'Donner votre avis', 'Voir', 'Sondages : recueillir l\'avis des copropriétaires' ),
 		'contrats'     => array( 'Contrats', 'Échéances et préavis, pour le conseil', 'Voir', 'Contrats, réservés au conseil : les échéances, avec un e-mail avant le dernier jour pour résilier' ),
-		'decisions'    => array( 'Décisions', 'Le registre du conseil', 'Voir', 'Registre des décisions, réservé au conseil' ),
+		'decisions'    => array( 'Décisions', 'Le registre du conseil', 'Voir', 'Décisions, réservées au conseil : le registre de ce qui a été décidé, par qui et pour quand' ),
 	);
 }
 

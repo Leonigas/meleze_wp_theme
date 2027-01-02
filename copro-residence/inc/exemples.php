@@ -127,7 +127,7 @@ function copro_exemples() {
 			. copro_liste( array( 'Laissez l\'allée centrale libre la nuit.', 'Garez-vous entre les piquets rouges : ils restent visibles sous la neige.', 'Ne jetez pas la neige du balcon sur le passage. Prévenez d\'abord vos voisins du dessous.' ) )
 			. copro_citation( '<strong>Voiture bloquée ?</strong> Des pelles et un bac à sel vous attendent dans le local à skis. En cas d\'urgence, appelez le gardien au 04 65 71 23 45 (numéro d\'exemple).' ),
 			null, 'cime' ),
-		array( 'Navettes gratuites vers les pistes : les horaires', 'actualites', 6,
+		array( 'Navettes gratuites vers les pistes : les horaires', 'station', 6,
 			$t( 'La navette s\'arrête devant la résidence, au pied des escaliers. Le trajet jusqu\'à la télécabine dure huit minutes.' )
 			. copro_tableau( array( 'Période', 'Premier départ', 'Dernier retour', 'Fréquence' ), array(
 				array( 'Vacances scolaires', '8 h 10', '19 h 30', 'Toutes les 15 minutes' ),

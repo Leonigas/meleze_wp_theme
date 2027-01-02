@@ -20,6 +20,7 @@ Le site clés en main d'une résidence : accès réservé, documents protégés,
 * Les dates et les sondages s'ajoutent dans le menu Résidence en ligne. Les signalements se suivent sur le site, page Signalements.
 * Le calendrier montre un mois à la fois, avec les dates sur leurs jours. Une date de plusieurs jours y forme une barre.
 * Les contrats et les décisions se remplissent sur le site, pages Contrats et Décisions. Seul le conseil les voit. Le rappel d'un contrat part une fois par échéance, au conseil, aux gestionnaires et à l'e-mail de contact.
+* Les menus se choisissent à l'étape 4 de l'installation : 25 rubriques et 5 pages de service. Relancer l'assistant pour en ajouter. Décocher une rubrique déjà créée ne la supprime pas : la retirer dans Apparence > Menus.
 * Affiche d'accès : Résidence en ligne > Affiche d'accès crée une feuille A4 à imprimer, avec un QR code et le code de résidence. Le code aide à vérifier une demande, il n'ouvre jamais l'accès.
 * Site déjà en service avec Ultimate Member : l'extension ne change rien à l'activation. Résidence en ligne > Reprise du site montre ce qui va changer, reprend les comptes et les choix d'e-mails de MailPoet, et permet de revenir en arrière.
 * Une réponse à un signalement peut indiquer le prestataire et la date prévue. Tous les copropriétaires les voient.
